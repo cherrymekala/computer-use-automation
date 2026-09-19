@@ -5,8 +5,5 @@ __pycache__/
 .DS_Store
 .env
 
-# Kept locally, not shipped. The brief asks for README, REPORT and evidence.
-# These two are working notes: a design journal and a conventions file for my
-# coding assistant. Neither tells a reviewer anything about the system.
 docs/SPEC.md
 CLAUDE.md
