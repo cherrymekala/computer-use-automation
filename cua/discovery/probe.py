@@ -226,16 +226,13 @@ class OutcomeProber:
                        ) -> tuple[str | None, ConditionKind]:
         """A marker that fires HERE and on nothing else we have seen.
 
-        This replaced a pile of heuristics — reject the member's name, reject the
-        bare parameter, demand eight characters of literal text — each of which
-        was added after the previous one produced a confidently wrong rule. The
-        heuristics were guessing at "is this specific to the situation or to the
-        record?" from one screen. Comparing against every other screen answers it
-        instead of guessing, and needs no thresholds.
+        This replaced three heuristics, each added after the previous one
+        produced a confidently wrong rule. They were all guessing, from a single
+        screen, whether text described the situation or the record. Comparing
+        against every other screen answers that, and needs no thresholds.
 
-        Input values are still parameterised, for two reasons that survive: a
-        marker containing 99999 only ever fires for member 99999, and a marker
-        containing a member id is PII in a committed file.
+        Input values are still parameterised: a marker containing 99999 only ever
+        fires for member 99999, and a member id in a committed file is PII.
         """
         values = {str(v) for v in inputs.values() if str(v)}
 

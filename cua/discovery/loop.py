@@ -506,14 +506,12 @@ def _entry(redact: Redactor, *, n: int, observation: str, decision: str,
 def _observed_values(obs: Observation) -> tuple[str, ...]:
     """Application data visible on this screen, for the free-text redactor.
 
-    Values, plus any LABEL containing a digit. The second half is not tidiness:
-    an account number sits on the label side of a grid row ("SAV-0001122" labels
-    "Savings"), so a values-only rule leaked it while masking the member's name —
-    caught by grepping the committed evidence after a real run.
+    Values, plus any label containing a digit. An account number sits on the
+    label side of a grid row, so a values-only rule leaked "SAV-0001122" while
+    correctly masking the member's name.
 
-    A digit is the separator between furniture and data. "Member Name", "Branch"
-    and "Status" are the page's structure and appear on every record; anything
-    with a number in it is about THIS one.
+    A digit separates furniture from data: "Member Name" and "Branch" appear on
+    every record, anything with a number in it is about this one.
     """
     out = {v for _, v in obs.readables}
     out |= {k for k, _ in obs.readables if any(c.isdigit() for c in k)}

@@ -11,7 +11,7 @@
   "accounts_before": 2,
   "accounts_after": 2,
   "result": {
-    "run_id": "replay-70ec0ce34e",
+    "run_id": "replay-6b77b4cfb7",
     "capability_id": "open_savings_subaccount",
     "capability_version": "1.0.0",
     "status": "blocked",
@@ -33,8 +33,8 @@
     ],
     "failed_step": null,
     "evidence": [],
-    "started_at": "2026-09-18T15:59:23.627654Z",
-    "duration_ms": 0.22166700000525452,
+    "started_at": "2026-09-19T10:12:55.356148Z",
+    "duration_ms": 0.1519170000392478,
     "used_model": false
   }
 }

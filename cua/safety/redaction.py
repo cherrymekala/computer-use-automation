@@ -47,22 +47,15 @@ class Redactor:
         """A redactor that ALSO masks values the model could only have read off
         the screen.
 
-        This exists because of a real model run. Asked to summarise what it had
-        done, Claude wrote "Looked up member <member_id> (Dana Whitfield)". The
-        member id was masked — it was a declared input. The NAME was not, because
-        nothing declared it: the model read it off the page and repeated it.
+        Asked to summarise its work, a real run wrote "Looked up member
+        <member_id> (Dana Whitfield)". The id was masked because it was declared;
+        the name was not, because nothing declared it. Model free text is a second
+        channel that declaration cannot cover, so anything the application showed
+        us gets masked when the model repeats it back.
 
-        So there is a second channel. Declared inputs are one path for sensitive
-        data to reach a log; **model free text is another**, and no declaration
-        covers it. The mitigation is the only principled one available: anything
-        the application showed us is the application's data, so if the model
-        repeats one of those values back, mask it too.
-
-        This over-masks — "Savings" and "Active" are values on that screen as
-        surely as the name is — and a committed transcript that reads
-        "<redacted> account balance" is the right trade for one that reads
-        "Dana Whitfield". It is applied to FREE TEXT only, never to the
-        structured decision line, which would otherwise lose its meaning.
+        This over-masks, and a transcript reading "<redacted> account balance" is
+        the right trade. Applied to free text only, never to the structured
+        decision line, which would lose its meaning.
         """
         extra = [(v, "<redacted>") for v in {str(x) for x in values}
                  if len(str(v)) >= 4]

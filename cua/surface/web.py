@@ -209,17 +209,13 @@ class WebSurface:
     def _frame(self, scope: str) -> Frame | None:
         """A `scope` is a frame on web and would be a window on desktop.
 
-        "main" means the top-level document. Anything else is a named frame. Our
-        target app does all its work inside `contentFrame`, so a locator that
-        forgets its scope simply does not resolve — which is the point of having
-        exercised it.
+        "main" is the top-level document, anything else a named frame.
 
-        Returns None rather than raising when the scope is absent. That is not
-        defensive coding: a capability recorded against a page with an iframe,
-        replayed after the app was restructured to drop it, is EXACTLY the drift
-        this system exists to survive — and the Surface protocol says an expected
-        failure comes back as a value. This raised a LookupError straight out of
-        the engine until a real run found it.
+        Returns None rather than raising when the scope is absent. A capability
+        recorded against a page with an iframe and replayed after the app dropped
+        it is exactly the drift this system exists to survive, and the protocol
+        says an expected failure comes back as a value. It raised a LookupError
+        out of the engine until a real run found it.
         """
         if scope in ("", "main"):
             return self._page.main_frame

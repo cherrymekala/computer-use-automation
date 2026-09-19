@@ -205,15 +205,13 @@ class Guard:
     def check_location(self, cap: Capability, url: str) -> Decision:
         """Did the app take us somewhere we are not allowed to be?
 
-        This catches what the admission check cannot: a redirect to an SSO host, a
-        tenant misconfiguration pointing at the wrong instance, a link that leaves
-        the application entirely. The artifact said where it intended to go; this
-        checks where it actually is.
+        Catches what admission cannot: a redirect to an SSO host, a tenant
+        pointing at the wrong instance, a link out of the application. The
+        artifact said where it meant to go; this checks where it actually is.
 
-        A location with no readable origin is NOT treated as a violation — a
-        desktop surface has no URL, and denying there would make the allowlist a
-        web-only concept leaking into a surface-agnostic engine. The control is
-        honest about verifying what the surface is able to report.
+        A location with no readable origin is not a violation. A desktop surface
+        has no URL, and denying there would leak a web-only concept into a
+        surface-agnostic engine.
         """
         allowed = self.effective_origins(cap)
         if not allowed:
