@@ -1,0 +1,75 @@
+{# Shared chrome for the mock legacy app.
+
+   Three levels of nested layout table, <font> tags and bgcolor attributes: this is
+   what a late-90s/2000s server-rendered enterprise app actually looks like, and
+   the point is that it carries no semantic structure at all. There is no <header>,
+   no <nav>, no <main>, no <h1>.
+
+   Every element id ends in {{ nonce }}, which is regenerated per render. Any
+   locator that pins to a concrete id will work exactly once.
+#}
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <title>{% block title %}Meridian Core Banking{% endblock %}</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <style>
+    body { font-family: Verdana, Arial, sans-serif; font-size: 11px; margin: 0;
+           background: #d4d0c8; }
+    table { border-collapse: collapse; }
+    .pane { background: #ffffff; border: 2px inset #808080; }
+    .hdr  { background: #003366; color: #ffffff; padding: 4px 8px; }
+    .lbl  { background: #ece9d8; padding: 3px 6px; white-space: nowrap; }
+    .fld  { padding: 3px 6px; }
+    input[type=text], select { font-family: Verdana; font-size: 11px;
+                               border: 1px inset #808080; padding: 1px; }
+    input[type=submit] { font-family: Verdana; font-size: 11px;
+                         background: #ece9d8; border: 2px outset #ffffff;
+                         padding: 1px 10px; }
+    .err  { background: #ffe8e8; border: 1px solid #cc0000; padding: 6px; }
+    .grid td { border: 1px solid #b0b0b0; padding: 3px 8px; }
+    .grid th { border: 1px solid #b0b0b0; padding: 3px 8px; background: #ece9d8;
+               text-align: left; }
+  </style>
+</head>
+<body bgcolor="#d4d0c8">
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td>
+
+  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td class="hdr">
+      <font face="Verdana" size="2"><b>MERIDIAN</b></font>
+      <font face="Verdana" size="1">&nbsp;&nbsp;Core Banking &mdash; Back Office
+      &nbsp;|&nbsp; v4.2</font>
+    </td>
+  </tr>
+  <tr><td bgcolor="#7f9db9" height="2"></td></tr>
+  </table>
+
+  <table width="100%" cellpadding="8" cellspacing="0" border="0">
+  <tr>
+    <td valign="top">
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" class="pane">
+      <tr>
+        <td>
+          <table width="100%" cellpadding="6" cellspacing="0" border="0">
+          <tr><td>
+            {% block content %}{% endblock %}
+          </td></tr>
+          </table>
+        </td>
+      </tr>
+      </table>
+
+    </td>
+  </tr>
+  </table>
+
+</td></tr>
+</table>
+
+</body>
+</html>

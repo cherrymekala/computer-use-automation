@@ -1,0 +1,29 @@
+{% extends "_legacy.html" %}
+{% block title %}Session Expired{% endblock %}
+{% block content %}
+
+{# HARD FAILURE.
+
+   The automation cannot recover from this on its own: the session is gone, and
+   re-authenticating is outside the capability's contract. Replay should stop,
+   preserve evidence, and surface a clear error - and this is also a strong
+   candidate for human escalation rather than a plain failure, because a person
+   could log back in and hand control back.
+
+   Distinctive marker text, because a checkpoint has to be able to spot it. #}
+
+<font face="Verdana" size="3" color="#cc0000"><b>Session Expired</b></font>
+<hr size="1" color="#b0b0b0">
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="err">
+  <font face="Verdana" size="2">
+    Your session has timed out due to inactivity. Sign in again to continue.
+  </font>
+</td></tr></table>
+
+<br>
+<form method="GET" action="/app">
+  <input type="submit" value="Return to Sign In" id="btnSignIn_{{ nonce }}">
+</form>
+
+{% endblock %}

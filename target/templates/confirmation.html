@@ -1,0 +1,35 @@
+{% extends "_legacy.html" %}
+{% block title %}Sub-Account Created{% endblock %}
+{% block content %}
+
+{# The success checkpoint for the write capability. The reference number is the
+   natural output to extract - it is the thing a caller actually needs back. #}
+
+<font face="Verdana" size="3" color="#006600"><b>Sub-Account Created</b></font>
+<hr size="1" color="#b0b0b0">
+
+<table cellpadding="2" cellspacing="0" border="0">
+<tr>
+  <td class="lbl"><font face="Verdana" size="2">Reference</font></td>
+  <td class="fld"><font face="Verdana" size="2"><b>{{ reference }}</b></font></td>
+</tr>
+<tr>
+  <td class="lbl"><font face="Verdana" size="2">Member</font></td>
+  <td class="fld"><font face="Verdana" size="2">{{ member.member_id }} &mdash; {{ member.name }}</font></td>
+</tr>
+<tr>
+  <td class="lbl"><font face="Verdana" size="2">Account type</font></td>
+  <td class="fld"><font face="Verdana" size="2">{{ kind }}</font></td>
+</tr>
+<tr>
+  <td class="lbl"><font face="Verdana" size="2">Opening deposit</font></td>
+  <td class="fld"><font face="Verdana" size="2">{{ amount }}</font></td>
+</tr>
+</table>
+
+<br>
+<font face="Verdana" size="1" color="#777777">
+  Retain the reference number for reconciliation.
+</font>
+
+{% endblock %}

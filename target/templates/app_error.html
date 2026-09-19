@@ -1,0 +1,36 @@
+{% extends "_legacy.html" %}
+{% block title %}Application Error{% endblock %}
+{% block content %}
+
+{# HARD FAILURE - the application itself broke.
+
+   Distinct from a session timeout: no human action recovers this one, so it should
+   fail rather than escalate. Keeping the two separate in the taxonomy is the whole
+   point - "surface an error" and "ask a person" are different responses.
+
+   The stack-trace styling is not decoration: legacy enterprise apps really do
+   leak these, and an error page that looks nothing like the app's normal chrome
+   is a realistic thing for a checkpoint to have to recognise. #}
+
+<font face="Verdana" size="3" color="#cc0000"><b>Server Error in '/Meridian' Application</b></font>
+<hr size="1" color="#b0b0b0">
+
+<font face="Verdana" size="2">
+  <b>Runtime Error</b><br><br>
+  An unhandled exception occurred during the execution of the current web request.
+</font>
+
+<br><br>
+<table width="100%" cellpadding="6" cellspacing="0" border="0" bgcolor="#ffffe8"
+       style="border:1px solid #cccc99;">
+<tr><td>
+  <font face="Courier New" size="1">
+    Meridian.Services.MemberGateway.Resolve(String memberId)<br>
+    &nbsp;&nbsp; at Meridian.Web.MemberDetail.Page_Load(Object sender, EventArgs e)<br>
+    &nbsp;&nbsp; at System.Web.UI.Control.LoadRecursive()<br>
+    [MeridianGatewayException: Upstream member gateway did not respond]
+  </font>
+</td></tr>
+</table>
+
+{% endblock %}

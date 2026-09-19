@@ -1,0 +1,97 @@
+{% extends "_legacy.html" %}
+{% block title %}Member Search{% endblock %}
+{% block content %}
+
+{# STATE MARKER.
+
+   Deliberately <font><b>, not <h1>. There is no heading role anywhere in this app,
+   so a checkpoint cannot assert on one - it has to assert on text. That is also
+   what would be true on a desktop surface, so it keeps the checkpoint model honest. #}
+<font face="Verdana" size="3" color="#003366"><b>Member Search</b></font>
+<hr size="1" color="#b0b0b0">
+
+{% if error %}
+<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="err">
+  <font face="Verdana" size="2" color="#cc0000"><b>{{ error }}</b></font>
+</td></tr></table>
+<br>
+{% endif %}
+
+<form method="POST" action="/members/search" id="frmSearch_{{ nonce }}">
+<table cellpadding="0" cellspacing="0" border="0">
+<tr><td>
+
+  <table cellpadding="2" cellspacing="0" border="0">
+  <tr>
+    {# THE UNNAMED CONTROL.
+
+       There is no <label for>, no aria-label, no placeholder, no title. The only
+       thing that tells a human what this field is, is the text in the cell to its
+       left. So in the accessibility tree it is:  role=textbox, name=""
+
+       Which means:
+         - role+name targeting (our primary) CANNOT resolve it on its own
+         - the id changes every render, so a CSS id selector breaks on replay
+         - what DOES work is "the textbox in the cell right of the cell that says
+           Member ID" - i.e. anchor-relative targeting
+
+       This single field is the reason the fallback chain exists. It is the most
+       common shape in real legacy apps and it is what separates a locator model
+       that works from one that only looked like it did during discovery. #}
+    <td class="lbl"><font face="Verdana" size="2">Member ID</font></td>
+    <td class="fld">
+      <input type="text" name="ctl00$txtMemberId"
+             id="ctl00_txtMemberId_{{ nonce }}"
+             value="{{ member_id }}" size="18" maxlength="5">
+    </td>
+    <td class="fld">
+      <font face="Verdana" size="1" color="#777777">(5 digits)</font>
+    </td>
+  </tr>
+  <tr>
+    {# A NAMED CONTROL, for contrast.
+
+       This one has a real <label for>, so it resolves cleanly as
+       role=textbox, name="Branch code". The app contains both kinds on purpose:
+       if every control were unnamed, "accessibility tree first" would look like a
+       bad decision rather than a nuanced one. #}
+    <td class="lbl">
+      <label for="ctl00_txtBranch_{{ nonce }}">
+        <font face="Verdana" size="2">Branch code</font>
+      </label>
+    </td>
+    <td class="fld">
+      <input type="text" name="ctl00$txtBranch" id="ctl00_txtBranch_{{ nonce }}"
+             size="18" maxlength="8">
+    </td>
+    <td class="fld">
+      <font face="Verdana" size="1" color="#777777">(optional)</font>
+    </td>
+  </tr>
+  <tr>
+    <td></td>
+    <td class="fld" colspan="2">
+      <br>
+      {# A NAMED BUTTON. value= becomes the accessible name for free, so this
+         resolves as role=button, name="Search Member" - the primary strategy
+         working exactly as intended. #}
+      <input type="submit" name="ctl00$btnSearch" id="ctl00_btnSearch_{{ nonce }}"
+             value="Search Member">
+      &nbsp;
+      <input type="reset" name="ctl00$btnClear" id="ctl00_btnClear_{{ nonce }}"
+             value="Clear">
+    </td>
+  </tr>
+  </table>
+
+</td></tr>
+</table>
+</form>
+
+<br>
+<font face="Verdana" size="1" color="#777777">
+  Meridian Core Banking &mdash; Member Services module. Records shown are subject to
+  institutional access policy.
+</font>
+
+{% endblock %}

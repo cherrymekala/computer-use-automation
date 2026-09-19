@@ -1,0 +1,63 @@
+{% extends "_legacy.html" %}
+{% block title %}Open Sub-Account{% endblock %}
+{% block content %}
+
+{# THE IRREVERSIBLE ACTION.
+
+   Everything up to here is a read. Submitting this form opens an account - it is
+   the action class that the safety layer has to treat differently, and the reason
+   `risk: irreversible` exists per-step in the artifact schema rather than
+   per-capability. A capability can be mostly safe and have exactly one step that
+   is not. #}
+
+<font face="Verdana" size="3" color="#003366"><b>Open Sub-Account</b></font>
+<hr size="1" color="#b0b0b0">
+
+<font face="Verdana" size="2">
+  Member <b>{{ member.member_id }}</b> &mdash; {{ member.name }}
+</font>
+<br><br>
+
+{% if error %}
+<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="err">
+  <font face="Verdana" size="2" color="#cc0000"><b>{{ error }}</b></font>
+</td></tr></table>
+<br>
+{% endif %}
+
+<form method="POST" action="/members/{{ member.member_id }}/accounts/new"
+      id="frmNewAcct_{{ nonce }}">
+<table cellpadding="2" cellspacing="0" border="0">
+<tr>
+  {# Another unnamed control - a <select> this time, so the fallback chain has to
+     handle more than text inputs. #}
+  <td class="lbl"><font face="Verdana" size="2">Account type</font></td>
+  <td class="fld">
+    <select name="ctl00$ddlAccountType" id="ctl00_ddlAccountType_{{ nonce }}">
+      <option value="">-- select --</option>
+      <option value="Savings">Savings</option>
+      <option value="Checking">Checking</option>
+      <option value="Certificate">Certificate</option>
+    </select>
+  </td>
+</tr>
+<tr>
+  <td class="lbl"><font face="Verdana" size="2">Opening deposit</font></td>
+  <td class="fld">
+    <input type="text" name="ctl00$txtOpeningDeposit"
+           id="ctl00_txtOpeningDeposit_{{ nonce }}" size="14">
+    <font face="Verdana" size="1" color="#777777">&nbsp;(minimum 25.00)</font>
+  </td>
+</tr>
+<tr>
+  <td></td>
+  <td class="fld">
+    <br>
+    <input type="submit" name="ctl00$btnCreate" id="ctl00_btnCreate_{{ nonce }}"
+           value="Create Account">
+  </td>
+</tr>
+</table>
+</form>
+
+{% endblock %}

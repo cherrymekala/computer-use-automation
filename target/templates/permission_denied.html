@@ -1,0 +1,33 @@
+{% extends "_legacy.html" %}
+{% block title %}Access Restricted{% endblock %}
+{% block content %}
+
+{# BUSINESS OUTCOME, not a failure - and this is the judgement call worth arguing
+   in the REPORT.
+
+   The record exists and the app worked correctly. The answer is "you may not see
+   this one." A caller needs to know that, and retrying cannot change it - which is
+   precisely the RPA test for a Business Exception.
+
+   A different institution might reasonably class it as a hard failure, or as
+   grounds for escalation to a supervisor who does have access. The important
+   design property is that the ARTIFACT decides, not the replay engine: the outcome
+   class lives in the capability definition as data, so it can be changed in a
+   reviewable diff without touching code. #}
+
+<font face="Verdana" size="3" color="#cc6600"><b>Access Restricted</b></font>
+<hr size="1" color="#b0b0b0">
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="err">
+  <font face="Verdana" size="2">
+    Member <b>{{ member.member_id }}</b> is flagged <b>Restricted</b>. Your role does
+    not permit viewing this record. Contact a supervisor if access is required.
+  </font>
+</td></tr></table>
+
+<br>
+<font face="Verdana" size="1" color="#777777">
+  Reference: POLICY-ACC-014
+</font>
+
+{% endblock %}

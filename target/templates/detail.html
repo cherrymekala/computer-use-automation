@@ -1,0 +1,105 @@
+{% extends "_legacy.html" %}
+{% block title %}Member Detail{% endblock %}
+{% block content %}
+
+{# The interstitial: an unexpected modal that appears on a page the automation has
+   already navigated successfully. It is RECOVERABLE - the right behaviour is to
+   recognise it, dismiss it, and carry on, not to fail the run.
+
+   It is rendered before the real content and covers it, so a replay that ignores
+   it will fail its next click for a reason that looks unrelated. That is exactly
+   the debugging problem the evidence layer has to make legible. #}
+{% if show_interstitial %}
+<div id="divNotice_{{ nonce }}"
+     style="position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.45); z-index:999;">
+  <table width="100%" height="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr><td align="center" valign="middle">
+    <table width="380" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"
+           style="border:2px outset #ffffff;">
+    <tr><td class="hdr"><font face="Verdana" size="2"><b>System Notice</b></font></td></tr>
+    <tr><td style="padding:14px;">
+      <font face="Verdana" size="2">
+        Scheduled maintenance will occur this weekend. Member services may be
+        briefly unavailable on Sunday between 02:00 and 04:00.
+      </font>
+      <br><br>
+      <div align="right">
+        {# role=button, name="Acknowledge" - dismissible by the primary strategy. #}
+        <input type="submit" value="Acknowledge" id="btnAck_{{ nonce }}"
+               onclick="document.getElementById('divNotice_{{ nonce }}').style.display='none'; return false;">
+      </div>
+    </td></tr>
+    </table>
+  </td></tr>
+  </table>
+</div>
+{% endif %}
+
+<font face="Verdana" size="3" color="#003366"><b>Member Detail</b></font>
+<hr size="1" color="#b0b0b0">
+
+<table cellpadding="0" cellspacing="0" border="0" width="100%">
+<tr><td valign="top">
+
+  <table cellpadding="2" cellspacing="0" border="0">
+  {# Read targets. Same shape as the input problem: the VALUE cell has no name of
+     its own, and is identified by the label cell beside it. Extracting
+     "the cell right of the cell that says Member Name" is the read equivalent of
+     anchor-relative targeting. #}
+  <tr>
+    <td class="lbl"><font face="Verdana" size="2">Member ID</font></td>
+    <td class="fld"><font face="Verdana" size="2"><b>{{ member.member_id }}</b></font></td>
+  </tr>
+  <tr>
+    <td class="lbl"><font face="Verdana" size="2">Member Name</font></td>
+    <td class="fld"><font face="Verdana" size="2"><b>{{ member.name }}</b></font></td>
+  </tr>
+  <tr>
+    <td class="lbl"><font face="Verdana" size="2">Branch</font></td>
+    <td class="fld"><font face="Verdana" size="2">{{ member.branch }}</font></td>
+  </tr>
+  <tr>
+    <td class="lbl"><font face="Verdana" size="2">Status</font></td>
+    <td class="fld"><font face="Verdana" size="2">{{ member.status }}</font></td>
+  </tr>
+  </table>
+
+  <br>
+  <font face="Verdana" size="2" color="#003366"><b>Accounts</b></font>
+  <br><br>
+
+  {# A data grid with no thead/tbody semantics beyond the <th> row. Reading
+     "the savings balance" means finding the row whose type cell says Savings and
+     taking its balance cell - a structural read, not a selector. #}
+  <table cellpadding="0" cellspacing="0" border="0" class="grid" id="grdAccounts_{{ nonce }}">
+  <tr>
+    <th><font face="Verdana" size="1">Account Number</font></th>
+    <th><font face="Verdana" size="1">Type</font></th>
+    <th><font face="Verdana" size="1">Balance</font></th>
+    <th><font face="Verdana" size="1">Status</font></th>
+  </tr>
+  {% for acct in member.accounts %}
+  <tr>
+    <td><font face="Verdana" size="2">{{ acct.number }}</font></td>
+    <td><font face="Verdana" size="2">{{ acct.kind }}</font></td>
+    <td align="right"><font face="Verdana" size="2">{{ "%.2f"|format(acct.balance) }}</font></td>
+    <td><font face="Verdana" size="2">{{ acct.status }}</font></td>
+  </tr>
+  {% endfor %}
+  {% if not member.accounts %}
+  <tr><td colspan="4"><font face="Verdana" size="2" color="#777777">
+    No accounts on file.
+  </font></td></tr>
+  {% endif %}
+  </table>
+
+  <br>
+  <form method="GET" action="/members/{{ member.member_id }}/accounts/new">
+    <input type="submit" value="Open Sub-Account" id="btnNewAcct_{{ nonce }}">
+  </form>
+
+</td></tr>
+</table>
+
+{% endblock %}
