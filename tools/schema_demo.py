@@ -1,21 +1,17 @@
 """Build a real capability by hand, validate it, and show what a caller sees.
 
-This is the schema's own test bench. It does three things:
+The schema's own test bench. It constructs `lookup_member_balance` (the flow
+tools/surface_demo.py walked) to see whether the schema can express a real flow
+rather than a toy one, feeds the validators malformed artifacts to show they
+fail at load time rather than six steps into a browser session, and writes the
+result to capabilities/lookup_member_balance.json, which is what
+tools/replay_demo.py loads and executes.
 
-  1. Constructs `lookup_member_balance` — the exact flow tools/surface_demo.py
-     walked — so we can see whether the schema can actually express a real flow
-     rather than a toy one.
-  2. Feeds the validators malformed artifacts, to show they fail at LOAD time
-     rather than six steps into a browser session.
-  3. Writes it to capabilities/lookup_member_balance.json, which is the file
-     tools/replay_demo.py actually loads and executes.
-
-The artifact this produces is HAND-WRITTEN, and its provenance says so. It exists
-because replay was deliberately built before discovery: building the
-consumer first is what exposes schema mistakes while they are still cheap. Two
-turned up immediately and were fixed in the schema rather than worked around here
-— capability-level outcomes, and reading a non-interactive grid cell by anchor.
-The real discovery run replaces this file.
+The artifact is hand-written and its provenance says so. Replay was built
+before discovery on purpose: writing the consumer first exposes schema mistakes
+while they are still cheap. Two turned up straight away and were fixed in the
+schema rather than worked around here, capability-level outcomes and reading a
+non-interactive grid cell by anchor. A discovery run replaces this file.
 
 Run:  python -m tools.schema_demo [--write]
 """
@@ -244,13 +240,11 @@ def build() -> Capability:
 
 
 def build_open_subaccount() -> Capability:
-    """The write capability. It exists so `risk: irreversible` is a demonstrated
-    control rather than a field nobody exercises.
+    """The write capability, so `risk: irreversible` is a demonstrated control
+    rather than a field nobody exercises.
 
-    Note the shape: five steps, four of them reads and navigation, ONE of them
-    irreversible. That is the argument for classifying risk per step — a gate
-    around the whole capability could only approve or refuse all five, so it gets
-    configured to approve and stops being a control.
+    Five steps, four of them reads and navigation, one irreversible. A gate
+    around the whole capability could only approve or refuse all five.
     """
     return Capability(
         id="open_savings_subaccount",

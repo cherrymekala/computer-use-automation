@@ -1,14 +1,14 @@
 """Replay one artifact against the real app, eight ways. No model anywhere.
 
-tests/test_replay_engine.py proves the engine's ORDERING against scripted screens.
-This proves the same artifact survives contact with the actual hostile app — the
-iframe, the unnamed input, the ids that change on every render, the grid with no
-semantics. Both are needed: the unit tests can reach cases a live app cannot, and
-a live app can break assumptions no fake would.
+tests/test_replay_engine.py proves the engine's ordering against scripted
+screens. This proves the same artifact survives the actual app: the iframe, the
+unnamed input, ids that change on every render, a grid with no semantics. Both
+are needed, since the unit tests reach cases a live app cannot and a live app
+breaks assumptions no fake would.
 
-Every run below executes the SAME committed capability file. Nothing is special
-cased; the only thing that differs is the input, or a system condition injected
-into the app out of band.
+Every run below executes the same committed capability file. Nothing is special
+cased; what differs is the input, or a system condition injected into the app
+out of band.
 
 Run:  python -m tools.replay_demo            # print results
       python -m tools.replay_demo --evidence # ...and write /evidence/replay
@@ -47,10 +47,9 @@ def start_server() -> None:
 def control(path: str, payload: dict | None = None) -> dict:
     """Drive the app's injection endpoint.
 
-    Out of band on purpose — see the note in target/app.py. If the condition were
-    a URL parameter it would end up baked into the recorded artifact, and
-    "replay this capability against a server that is about to fall over" would
-    mean editing the artifact first.
+    Out of band on purpose. A condition passed as a URL parameter would end up
+    baked into the recorded artifact, so replaying against a server that is
+    about to fall over would mean editing the artifact first.
     """
     data = json.dumps(payload or {}).encode()
     req = urllib.request.Request(f"{BASE}/_control/{path}", data=data,

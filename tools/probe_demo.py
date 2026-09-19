@@ -1,21 +1,19 @@
 """Discover what can go wrong, then put it in the artifact.
 
-The gap this closes: a happy-path discovery records no error handling, because
-nothing went wrong. RPA has the same gap and fills it by hand.
+A happy-path discovery records no error handling, because nothing went wrong.
+RPA has the same gap and fills it by hand.
 
-Here the flow is replayed deliberately broken, once per scenario, and the model is
-asked one narrow question about the screen it lands on: what KIND of thing is
-this? Two kinds of scenario, and the difference matters:
+Here the flow is replayed deliberately broken, once per scenario, and the model
+gets one narrow question about the screen it lands on: what kind of thing is
+this? Two kinds of scenario, and the difference matters. Injected ones need a
+hook into the app (`/_control/inject`), which is one reason for building the app
+rather than borrowing a demo site. Data-driven ones just need different inputs
+(99999 does not exist, 22222 has no savings account), so that half would work
+against an application nobody controls.
 
-  INJECTED     needs a hook into the app (`/_control/inject`). Ours has one, which
-               is the first reason D3 built an app rather than using a demo site.
-  DATA-DRIVEN  just different inputs — 99999 does not exist, 22222 has no savings
-               account. **Needs no hook at all**, so this half works against an
-               application nobody controls.
-
-Every rule it proposes lands in a DRAFT artifact for a human to approve. The
-marker each rule keys on is chosen by CODE, not the model: text seen on the broken
-screen and on no screen of a successful run.
+Every proposed rule lands in a draft artifact for a human to approve, and the
+marker it keys on is chosen by code rather than by the model: text seen on the
+broken screen and on no screen of a successful run.
 
 Run:  python -m tools.probe_demo --real [--write] [--evidence]
 """

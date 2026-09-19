@@ -1,9 +1,9 @@
 """Drive the target app through the Surface protocol, with no LLM involved.
 
-This proves the surface layer works before any model is wired in, and it is the
-cheapest way to see the locator chain doing its job. Every step prints WHICH
-strategy actually resolved it — the interesting result is that the Member ID
-field falls through to ANCHOR_RELATIVE while the button resolves on ROLE_NAME.
+The surface layer working before any model is wired in, and the cheapest way to
+watch the locator chain do its job. Each step prints which strategy resolved
+it: the Member ID field falls through to ANCHOR_RELATIVE, the button resolves
+on ROLE_NAME.
 
 Run:  python -m tools.surface_demo
 """

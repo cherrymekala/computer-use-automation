@@ -1,26 +1,18 @@
-"""Run the discovery loop against the real hostile app, then replay what it found.
+"""Run the discovery loop against the target app, then replay what it found.
 
-    ####################################################################
-    #  THE MODEL IN THIS DEMO IS A HAND-WRITTEN FIXTURE, NOT AN LLM.   #
-    #  Everything else is real: the app, the browser, the accessibility #
-    #  tree, the locator probing, the artifact and the replay.          #
-    ####################################################################
+Without --real the model is a hand-written fixture, not an LLM. Everything else
+is real: the app, the browser, the accessibility tree, the locator probing, the
+artifact, the replay. The recorded artifact's provenance says `fixture:...` so
+nobody has to take this docstring's word for it.
 
-That distinction is stated here, printed at runtime, and carried in the recorded
-artifact's own provenance (`model: fixture:...`), because a reviewer who catches a
-fabricated "model run" has learned everything they need about a submission.
+The fixture run still proves what the scripted-surface tests cannot. Chains are
+built by probing a live tree on a page whose ids change every render, the
+unnamed Member ID input is reached by anchor, a grid value with no accessible
+name is read via `value:Savings`, and the result replays in a fresh browser.
 
-What this DOES prove, and what the scripted-surface tests cannot:
-
-  * the recorder builds locator chains by probing a real accessibility tree, on a
-    page whose element ids change on every render
-  * the unnamed Member ID input is reached by anchor, discovered by code
-  * a grid value with no accessible name is readable via `value:Savings`
-  * the artifact produced this way replays — same flow, fresh browser, no model
-
-Pass `--real` and the same loop runs against Claude instead. Nothing else about
-the system changes: the recorder, the safety gate and the replay engine cannot
-tell which model client they are behind, which is the entire point of the seam.
+With --real the same loop runs against Claude. Nothing else changes, which is
+the point of the seam: recorder, gate and engine cannot tell which client they
+are behind.
 
 Run:  python -m tools.discovery_demo [--evidence]
       python -m tools.discovery_demo --real --goal="..." [--evidence]
@@ -58,10 +50,9 @@ DEFAULT_GOAL = "look up member 12345 and return their savings balance"
 def goal_from(argv: list[str]) -> str:
     """The goal is an input, not a constant.
 
-    Requirement 3.1 asks for a goal accepted as input, so a reviewer has to be
-    able to hand it a different one. The contract (id, inputs, outputs) still
-    comes from the spec below: the model finds a path through the UI, it does not
-    invent the interface that callers bind to.
+    A reviewer has to be able to hand it a different one. The contract (id,
+    inputs, outputs) still comes from the spec below: the model finds a path
+    through the UI, it does not invent the interface callers bind to.
     """
     return next((a.split("=", 1)[1] for a in argv if a.startswith("--goal=")),
                 DEFAULT_GOAL)
@@ -70,8 +61,7 @@ def goal_from(argv: list[str]) -> str:
 def load_env() -> None:
     """Read a gitignored .env into the environment. Eight lines, no dependency.
 
-    A key belongs in a file the repo cannot commit, not in a shell history or a
-    source file. `.env` is in .gitignore and stays there.
+    A key belongs in a file the repo cannot commit. `.env` is gitignored.
     """
     path = ROOT / ".env"
     if not path.exists():
@@ -118,9 +108,9 @@ def start_server() -> None:
 def fixture_transcript() -> Transcript:
     """The decisions a model would make. Refs are the real ones the surface emits.
 
-    Note what is NOT here: any locator. The model's whole contribution is
-    "textbox#0" and "value:Savings" — the anchor strategy, the fallback chain and
-    the frame scoping are all worked out by the recorder against the live page.
+    No locators here. The model's whole contribution is "textbox#0" and
+    "value:Savings"; the anchor strategy, the fallback chain and the frame
+    scoping are worked out by the recorder against the live page.
     """
     return Transcript(
         origin="hand-written fixture (no model was called)",
@@ -221,7 +211,7 @@ def main() -> None:
 
     if is_real:
         print()
-        print("4. WHAT IT COST  (replaces the estimate in SPEC D4)")
+        print("4. WHAT IT COST")
         print("-" * 78)
         print(f"  {model._inner.cost_note()}")
 

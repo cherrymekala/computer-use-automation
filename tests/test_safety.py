@@ -1,9 +1,9 @@
 """The guardrails, tested as guardrails.
 
-A control nobody has tried to get past is a claim, not a control. So these tests
-are written from the attacker's side where possible: what happens when a
-capability asks for more reach than it was granted, when an approval is reused
-for a version it was not issued for, when the app redirects somewhere else.
+A control nobody has tried to get past is a claim, not a control. So these are
+written from the attacker's side where possible: a capability asking for more
+reach than it was granted, an approval reused for a version it was not issued
+for, the app redirecting somewhere else.
 """
 from __future__ import annotations
 

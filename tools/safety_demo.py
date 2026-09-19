@@ -1,15 +1,15 @@
 """The guardrails against the real app, using the capability that actually writes.
 
-tests/test_safety.py proves each control in isolation. This shows the one thing a
-unit test cannot: the same artifact, the same inputs, six different policies —
-and a real account either gets opened or does not.
+tests/test_safety.py proves each control in isolation. This shows what a unit
+test cannot: the same artifact, the same inputs, six different policies, and a
+real account that either gets opened or does not.
 
-The run to watch is the second one. Six steps execute, the seventh stops and asks,
-and the member ends with exactly the accounts they started with — verified by
-asking the app over HTTP, not by trusting our own result object. That is the
-argument for classifying risk per step rather than per capability: a gate around
-the whole run could only approve or refuse all eight, so it gets configured to
-approve and stops being a control.
+Watch the second run. Six steps execute, the seventh stops and asks, and the
+member ends with exactly the accounts they started with, verified by asking the
+app over HTTP rather than by trusting our own result object. That is the case
+for classifying risk per step instead of per capability. A gate around the whole
+run can only approve or refuse all eight, so it gets configured to approve and
+stops being a control.
 
 Run:  python -m tools.safety_demo
       python -m tools.safety_demo --interactive   # approve at the console
@@ -54,12 +54,11 @@ def start_server() -> None:
 
 
 def accounts_for(member_id: str) -> int:
-    """Count the member's accounts by asking the APP, over HTTP.
+    """Count the member's accounts by asking the app, over HTTP.
 
-    The claim being demonstrated is "nothing was created". Reading that off our
-    own result object would be circular, and importing the app's data structures
-    directly would still be us marking our own homework. The server is the only
-    witness that counts.
+    The claim is "nothing was created". Reading that off our own result object
+    would be circular, and importing the app's data structures directly would
+    still be marking our own homework.
     """
     with urllib.request.urlopen(f"{BASE}/_control/accounts/{member_id}", timeout=5) as r:
         return len(json.loads(r.read())["accounts"])

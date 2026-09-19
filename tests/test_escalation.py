@@ -1,13 +1,13 @@
 """Control transfer, tested as a state machine.
 
-These cover the branches: nobody answers, someone answers and fixes it, someone
-answers and has already done the work, someone leaves the session somewhere it
-should not be. All of that is about ordering and trust, not about browsers.
+The branches: nobody answers, someone answers and fixes it, someone answers
+and has already done the work, someone leaves the session somewhere it should
+not be. All ordering and trust, none of it about browsers.
 
-The claim these CANNOT test is the one  actually makes — that a *separate
-client* operated the *same live session*. A fake operator that mutates our own
-object proves nothing about that. `tools/escalation_demo.py` proves it over real
-CDP, and records the tab id either side.
+What these cannot test is the claim the escalation path actually makes, that a
+separate client operated the same live session. A fake operator mutating our
+own object proves nothing about that. tools/escalation_demo.py proves it over
+real CDP and records the tab id either side.
 """
 from __future__ import annotations
 
@@ -140,7 +140,7 @@ def test_without_an_operator_the_run_ends_as_needs_human():
 
 
 def test_an_operator_who_declines_is_a_normal_outcome():
-    """. An escalation path that can only succeed is one that hangs."""
+    """An escalation path that can only succeed is one that hangs."""
     surface = ScriptedSurface([SEARCH, SEARCH, EXPIRED])
     result = run(surface, FakeOperator(surface, resumed=False))
 
@@ -182,10 +182,10 @@ def test_the_operator_is_shown_where_to_attach_and_what_is_on_screen():
 
 
 def test_a_person_who_already_did_the_step_does_not_have_it_done_again():
-    """, and the dangerous case.
+    """The dangerous case.
 
-    The operator signs in AND runs the search themselves. The step's checkpoint
-    now holds, so re-running the action would submit it twice — on a read that is
+    The operator signs in and runs the search themselves. The step's checkpoint
+    now holds, so re-running the action would submit it twice: on a read that is
     waste, on the open-an-account step it is a second account.
     """
     surface = ScriptedSurface([SEARCH, SEARCH, EXPIRED, DETAIL])

@@ -1,24 +1,19 @@
 """A person takes over the live browser session, and the automation carries on.
 
-This is the one claim in the system that unit tests cannot make. `test_escalation`
-proves the ORDERING — who is asked, what happens on refusal, what happens if the
-person already did the work. It cannot prove the claim this module actually makes,
-because a fake operator mutating our own object shares a session with us by
-definition.
+tests/test_escalation.py proves the ordering: who gets asked, what happens on
+refusal, what happens if the person already did the work. It cannot prove the
+claim this module makes, because a fake operator mutating our own object shares
+a session with us by definition.
 
-So here the "person" is a **separate Playwright client**, attaching over CDP to a
-browser our process launched, driving the same tab, and disconnecting. From the
-automation's side that is indistinguishable from a human, which is the point.
+So the "person" here is a separate Playwright client, attaching over CDP to a
+browser our process launched, driving the same tab and disconnecting. From the
+automation's side that is indistinguishable from a human.
 
-The claim is falsifiable and gets falsified or it does not:
-
-    the session cookie is CLEARED by the injected expiry
-    the operator signs back in on their own connection
-    the automation resumes and completes
-
-If this were a relaunched browser the cookie would be gone and the flow would
-expire again immediately. If it were a different tab the CDP target id would
-differ. Both are printed, before and after.
+The run clears the session cookie by injecting an expiry, the operator signs
+back in on their own connection, and the automation resumes and finishes. A
+relaunched browser would lose the cookie and expire again immediately; a
+different tab would have a different CDP target id. Both are printed before and
+after, so the claim can fail out loud.
 
 Run:  python -m tools.escalation_demo [--evidence] [--headed]
 """

@@ -172,11 +172,10 @@ class Recorder:
 
     def verify_checkpoint(self, expect: str | None, after: Observation,
                           scope: str) -> tuple[Condition | None, str | None]:
-        """Accept the model's proposed checkpoint only if it is true right now.
+        """Accept the model's proposed checkpoint only if it holds right now.
 
-. A checkpoint that does not hold at record time is one that
-        fails on the first replay — and the cheapest possible moment to find that
-        out is while the page is still on the screen.
+        One that does not hold at record time fails on the first replay, and the
+        page is still on screen here.
         """
         if not expect:
             return None, None

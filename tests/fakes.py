@@ -1,15 +1,14 @@
 """A Surface made of scripted screens.
 
-The replay engine's interesting behaviour is its ORDERING — outcomes before
-checkpoints, bounded recovery, unclassified failure — and none of that is about
-browsers. Testing it against Chromium would make the suite slow, flaky, and
-silent about the cases that matter (you cannot easily make a real app produce a
-recovery that never clears).
+The engine's interesting behaviour is its ordering: outcomes before
+checkpoints, bounded recovery, unclassified failure. None of that is about
+browsers, and against Chromium the suite would be slow, flaky and quiet about
+the cases that matter, since a real app will not readily produce a recovery
+that never clears.
 
-So this exists, and its existence is the argument for the Surface protocol: if
-the engine could be tested without a browser only by mocking Playwright, the
-abstraction would not be real. It is real, so the engine never learns that its
-surface is fictional.
+Its existence is also the argument for the Surface protocol. If the only way to
+test the engine without a browser were mocking Playwright, the abstraction
+would not be real. It is, so the engine never learns its surface is fictional.
 """
 from __future__ import annotations
 
@@ -29,12 +28,12 @@ from cua.surface.types import (
 
 @dataclass(frozen=True)
 class Control:
-    """A fake control that declares WHICH strategies can reach it.
+    """A fake control that declares which strategies can reach it.
 
-    Modelling reachability per strategy rather than deriving it from markup is
-    what lets a test say "this field has no accessible name, so the chain must
-    fall through to the anchor" — the exact property verified against the real
-    app in tools/inspect_surface.py.
+    Modelling reachability per strategy rather than deriving it from markup lets
+    a test say "this field has no accessible name, so the chain must fall
+    through to the anchor", the property tools/inspect_surface.py checks for
+    real.
     """
     role: str
     name: str = ""

@@ -1,9 +1,8 @@
 """Dump what the accessibility tree actually exposes for the target app.
 
-This exists because D2 in the SPEC ("accessibility tree first") is a claim about
-reality, and claims about reality should be checked rather than asserted. It also
-stays useful while building the surface layer: when a locator fails, the first
-question is always "what does the tree actually say is there?"
+"Target by the accessibility tree" is a claim about a particular app, so it is
+worth checking before the whole design rests on it. Still useful afterwards:
+when a locator fails, the first question is what the tree says is there.
 
 Run:  python -m tools.inspect_surface
 """
@@ -56,7 +55,7 @@ def main() -> None:
 
         print()
         print("=" * 72)
-        print("THE THREE CLAIMS IN SPEC D2")
+        print("IS THE ACCESSIBILITY TREE ENOUGH TO TARGET BY?")
         print("=" * 72)
 
         # Claim 1: submit buttons get an accessible name for free, from value=

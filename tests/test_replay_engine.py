@@ -286,13 +286,12 @@ def interstitial_rule() -> OutcomeRule:
 
 
 def test_recovery_after_a_successful_action_does_not_repeat_the_action():
-    """The interstitial appears AFTER the search lands — the real behaviour of the
-    target app, and the dangerous case.
+    """The interstitial appears after the search lands, which is what the target app
+    really does, and is the dangerous case.
 
-    The click already committed. Dismissing the modal and then 'retrying the step'
-    would submit it a second time. On a read that is merely wasteful; on the
-    open-an-account step it opens two accounts. So recovery here must dismiss,
-    re-observe, and carry on from where it is.
+    The click already committed, so dismissing the modal and then retrying the
+    step would submit it twice: wasteful on a read, a second account on the
+    open-an-account step. Recovery has to dismiss, re-observe and carry on.
     """
     covered = screen(
         "covered", "System Notice", "Member Detail", "Savings",

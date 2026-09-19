@@ -1,9 +1,9 @@
 """Adversarial outcome discovery.
 
-The interesting behaviour is marker SELECTION, not the model call: which text a
-rule keys on decides whether it fires on the right screen, every screen, or one
-customer's screen. All three of those happened during development, and each one
-is a test here.
+The interesting behaviour is marker selection, not the model call. Which text
+a rule keys on decides whether it fires on the right screen, on every screen,
+or on one customer's screen. All three happened during development and each is
+a test here.
 """
 from __future__ import annotations
 

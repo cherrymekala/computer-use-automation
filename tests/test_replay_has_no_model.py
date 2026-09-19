@@ -1,24 +1,20 @@
 """The invariant: no model is reachable from the replay engine.
 
-"Replay is deterministic and does not call an LLM" is the central claim of this
-system. A README sentence is not evidence of it and a code review is not a
-guarantee of it — someone adds one import six months from now and the claim
-silently becomes false.
+"Replay is deterministic and does not call an LLM" is the central claim here.
+A README sentence is not evidence of it and a code review will not hold it:
+someone adds an import six months from now and the claim quietly stops being
+true.
 
-So it is checked two ways, because each catches what the other misses:
+Checked two ways, because each catches what the other misses. The static check
+walks the import graph from cua.replay.engine through every first-party module
+it reaches and asserts no forbidden package is named anywhere, which catches a
+lazy import inside a function that never runs during a passing test. The
+dynamic check imports the engine in a clean subprocess and inspects
+sys.modules, which catches a forbidden package pulled in transitively by
+something we did import.
 
-  STATIC   walk the import graph from cua.replay.engine through every first-party
-           module it reaches, and assert no forbidden package is named anywhere.
-           Catches a lazy import inside a function, which never executes during a
-           passing test run and so never appears in sys.modules.
-
-  DYNAMIC  import the engine in a clean subprocess and inspect sys.modules.
-           Catches the case the static walk cannot see: a forbidden package
-           pulled in transitively by a dependency we did import.
-
-Both have to pass. Between them, the only way to break the invariant without
-failing a test is to invoke a model over a raw socket, which is not an accident
-anyone has by mistake.
+Both have to pass. Between them, breaking the invariant without failing a test
+means invoking a model over a raw socket.
 """
 from __future__ import annotations
 

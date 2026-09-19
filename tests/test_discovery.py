@@ -1,13 +1,12 @@
 """What the discovery loop must get right.
 
-The division under test is the one from the model decides *what*, the
-code decides *how it is written down*. So most of these tests feed the loop a
-deliberately imperfect model and check that the artifact is still sound — a bad
-ref, a checkpoint that is not true, a control with no durable locator, a risk
-claim that is wrong. Those are the branches a real model rarely takes, which is
-exactly why a transcript-driven fake is worth having.
+The division under test: the model decides what, the code decides how it gets
+written down. So most of these feed the loop a deliberately imperfect model and
+check the artifact is still sound. A bad ref, a checkpoint that is not true, a
+control with no durable locator, a risk claim that is wrong. Those are branches
+a real model rarely takes, which is why a transcript-driven fake earns its keep.
 
-The last test is the one that matters most: discover a capability, then replay it.
+The last test matters most: discover a capability, then replay it.
 """
 from __future__ import annotations
 
@@ -123,10 +122,10 @@ def test_a_discovered_capability_is_always_a_draft():
 
 
 def test_the_model_never_writes_a_locator():
-    """. The transcript contains only refs; the chain is built by code.
+    """The transcript contains only refs; the chain is built by code.
 
-    The Member ID field has no accessible name, so the only strategy that reaches
-    it is the anchor — and the model contributed nothing to discovering that.
+    The Member ID field has no accessible name, so the only strategy that
+    reaches it is the anchor, and the model contributed nothing to finding that.
     """
     _, run = discover(good_transcript())
     typed = next(s for s in run.capability.steps if s.id == "type_2")
@@ -194,8 +193,8 @@ def test_every_recorded_fallback_was_actually_probed():
 
 
 def test_a_checkpoint_that_is_not_true_is_not_recorded():
-    """. The cheapest moment to catch a false checkpoint is while the
-    page is still on screen."""
+    """The cheapest moment to catch a false checkpoint is while the page is
+    still on screen."""
     wrong = good_transcript().decisions
     wrong[2] = Decision(verb=Verb.CLICK, ref="button#2",
                         expect_text="Account Opened Successfully",
@@ -411,12 +410,11 @@ def test_the_discovered_artifact_survives_a_file_round_trip():
 
 def test_the_discovery_transcript_is_redacted():
     """The transcript is a deliverable, so it gets the same treatment as the
-    artifact — including the stored OBSERVATION, which is a rendering of a page
-    showing the member's id, name and balances. The model saw the real thing;
-    what we write down does not contain it.
+    artifact, including the stored observation, which renders a page showing the
+    member's id, name and balances. The model saw the real thing; what we write
+    down does not contain it.
 
-    Found by a sweep that simply grepped every committed evidence file for the
-    member id.
+    Found by grepping every committed evidence file for the member id.
     """
     _, run = discover(good_transcript())
 
