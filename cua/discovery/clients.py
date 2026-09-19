@@ -1,27 +1,14 @@
-"""The real `ModelClient`: Claude via the first-party Anthropic SDK.
+"""Claude via the first-party Anthropic SDK.
 
-Chosen over a router for two capabilities that a
-normalisation layer flattens, and that both bear directly on our one real failure
-mode — a malformed decision:
+Chosen over a router for two things a normalisation layer flattens, both aimed at
+our one real failure mode, a malformed decision. Forced tool use removes "the
+model replied with prose" instead of asking for structure politely and writing a
+salvage path; it is also why the model is Opus 5 rather than Fable 5.1, which
+rejects a forced tool choice. And `strict: true` makes the arguments schema-valid
+by construction rather than by validate-and-retry.
 
-    forced tool use   `tool_choice: {"type": "tool", "name": "act"}` removes
-                      "the model replied with prose" as a failure mode, instead
-                      of asking for structure politely and writing a salvage path.
-                      This is also the concrete reason the model is Opus 5 and not
-                      Fable 5.1, which returns a 400 for forced tool choice.
-    strict: true      grammar-constrained sampling, so the arguments are
-                      schema-valid by construction rather than by
-                      validate-and-retry.
-
-Plus adaptive thinking and `effort`, which are the knobs that make discovery
-quality tunable rather than a matter of luck.
-
-The Opus 5 / Sonnet 5 comparison is unaffected: they are
-the same client with a different string, so running both and publishing the
-difference stays a config change.
-
-Deliberately not imported by `cua.discovery` at package level — the dependency is
-optional, and `ReplayedModel` means the loop is fully tested without it.
+Not imported at package level, since the dependency is optional and
+`ReplayedModel` covers the tests.
 """
 from __future__ import annotations
 

@@ -1,25 +1,17 @@
-"""Turning what the model pointed at into something replay can execute forever.
+"""Turning what the model pointed at into something replay can execute.
 
-This is the deterministic half of discovery, and it is where the quality of an
-artifact actually comes from. The model contributes a `ref` and an intent; every
-durable property of the recorded step is produced here, by probing the live
-application.
+The model contributes a ref and an intent. Every durable property of a recorded
+step is produced here by probing the live application.
 
-The governing decision is **the model never writes a locator.** Ask a
-model for a selector and it returns `#ctl00_txtMemberId_8895e9` — correct at that
-instant, broken on the next render, and indistinguishable from a good answer until
-replay fails days later. Ask it only to point at `textbox#0` and the locator
-becomes a deterministic, testable function of the live page.
+The model never writes a locator. Ask one for a selector and it returns
+#ctl00_txtMemberId_8895e9, correct at that instant, broken on the next render and
+indistinguishable from a good answer until replay fails days later. Ask it only to
+point at textbox#0 and the locator becomes a testable function of the page.
 
-And **every fallback is verified before it is written.** For each
-candidate the recorder asks the surface two different questions —
-
-    resolve()   does this match exactly one control?
-    identify()  is that control the one we actually meant?
-
-A chain of plausible-looking locators that were never executed is precisely why
-"self-healing locators" disappoint in practice. Here, every entry in a recorded
-chain has been run against the real application while the page was on screen.
+Every fallback is verified before it is written. For each candidate the recorder
+asks the surface two questions: does this match exactly one control, and is that
+the control we meant. A chain of plausible locators nobody executed is why
+self-healing locators disappoint in practice.
 """
 from __future__ import annotations
 
@@ -36,9 +28,8 @@ from ..surface.types import ActionKind, Element, Locator, Observation, Strategy,
 class SupportsLocatorHints(Protocol):
     """Optional: a surface that can suggest a last-resort native selector.
 
-    Optional because CSS is a web concept and the recorder must stay
-    surface-agnostic — a desktop surface simply does not implement this, and the
-    chain is one candidate shorter. That is the correct outcome, not a gap.
+    CSS is a web concept, so a desktop surface just does not implement this and
+    its chains are one candidate shorter. That is correct, not a gap.
     """
     def stable_selector(self, ref: str, scope: str = "main") -> str | None: ...
 
@@ -54,11 +45,9 @@ HIGH_RISK_WORDS: tuple[str, ...] = (
 def escalate_risk(declared: RiskClass, element: Element | None) -> tuple[RiskClass, str | None]:
     """Let the system raise the model's risk claim, never lower it.
 
-    A model's assertion that an action is safe cannot be trusted — through plain
-    error, or because the page it is reading told it to say so. This is a blunt
-    lexical check and it is meant to be: it is a floor under the model's
-    judgement, not a replacement for it. The one-directional design is what makes
-    it safe to be blunt, because the worst case is an unnecessary approval prompt.
+    A model saying an action is safe cannot be trusted, through error or because
+    the page told it to say so. A blunt lexical check is fine here precisely
+    because it is one-directional: the worst case is a needless approval prompt.
     """
     if declared is RiskClass.IRREVERSIBLE or element is None:
         return declared, None
@@ -84,29 +73,25 @@ class Recorder:
 
     surface: Surface
     inputs: dict[str, Any] = field(default_factory=dict)
-    """Declared input name -> the concrete value being used for this run.
+    """Declared input name -> the concrete value used for this run.
 
-    Used to parameterise. When the model types the value that belongs to a
-    declared input, the recorded step says `${inputs.member_id}` rather than
-    `12345` — the difference between a reusable capability and a macro that only
-    ever looks up one member.
+    Lets the recorder parameterise, so the step says `${inputs.member_id}` rather
+    than `12345`: the difference between a capability and a macro.
     """
 
     output_types: dict[str, str] = field(default_factory=dict)
-    """Declared output name -> declared type, so an extraction gets the transform
-    the CONTRACT asks for rather than a hard-coded default. A field declared
-    `money` must come back as a Decimal; recording `trim` for it would hand the
-    caller the string '4,812.55' and satisfy no one."""
+    """Declared output name -> type, so an extraction gets the transform the
+    contract asks for. A field declared `money` has to come back as a Decimal;
+    `trim` would hand the caller the string '4,812.55'."""
 
     # -- locators -----------------------------------------------------------
 
     def candidates(self, element: Element, scope: str) -> list[Locator]:
         """Every way we might identify this control, best-survivability first.
 
-        Order is the robustness argument from `Strategy`, made concrete. Note
-        that we propose `LABEL_TEXT` even when we cannot know a real `<label for>`
-        exists: proposing costs nothing because the probe below settles it, and
-        guessing wrong is free while guessing short is not.
+        `LABEL_TEXT` is proposed even where no `<label for>` may exist, because
+        the probe settles it and guessing wrong is free while guessing short
+        is not.
         """
         out: list[Locator] = []
         if element.name:
@@ -128,11 +113,9 @@ class Recorder:
     def build_readable_target(self, label: str, scope: str) -> Target | None:
         """A target for "the value next to this label".
 
-        Identical in spirit to `build_target`, and identical in discipline: the
-        candidate is probed against the live page and dropped if it does not
-        resolve to exactly one thing. The difference is only that a value has no
-        `ref` to verify against — uniqueness is all the assurance available, so
-        that is the bar.
+        Probed like any other candidate and dropped unless it resolves to exactly
+        one thing. A value has no `ref` to verify against, so uniqueness is all
+        the assurance available.
         """
         for role in ("cell", "gridcell", "rowheader"):
             candidate = Locator(strategy=Strategy.ANCHOR_RELATIVE, role=role,
@@ -144,10 +127,9 @@ class Recorder:
     def build_target(self, element: Element, scope: str) -> Target | None:
         """Probe each candidate and keep only those that really reach `element`.
 
-        Returns None when nothing works, which is a legitimate and important
-        outcome: a control we cannot identify durably is one we must not record a
-        step for. Failing here is far cheaper than shipping an artifact that
-        cannot be replayed.
+        None is a legitimate outcome: a control we cannot identify durably is one
+        we must not record a step for. Cheaper to fail here than to ship an
+        artifact that cannot be replayed.
         """
         verified = [c for c in self.candidates(element, scope)
                     if self._reaches(c, element, scope)]

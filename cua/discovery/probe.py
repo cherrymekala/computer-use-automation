@@ -1,29 +1,21 @@
 """Discovering what can go wrong, on purpose.
 
-A happy-path recording has no error handling in it, because nothing went wrong.
-That is not a flaw in our approach — it is the state of the art. Across RPA
-practice, exception paths are hand-written Try/Catch blocks and a global handler;
-recording a process captures the happy path and *"automatically discovering all
-exception paths during workflow recording remains a limitation"*.
+A happy-path recording contains no error handling, because nothing went wrong.
+That is the state of the art rather than a flaw in this approach: across RPA
+practice exception paths are hand-written, and discovering them automatically
+during recording is openly described as a limitation of capture-replay.
 
-So this module goes looking. It replays the recorded flow deliberately broken —
-once per condition — and asks the model one narrow question about the screen it
-lands on: **what kind of thing is this?** The answer becomes a candidate
-`OutcomeRule`.
+So this goes looking. It replays the recorded flow deliberately broken, once per
+condition, and asks the model one narrow question about the screen it lands on:
+what kind of situation is this? The answer becomes a candidate `OutcomeRule`.
 
-Two properties that make this safe to do at all:
+Two things make that safe. The model classifies and does not act, so there is no
+exploration to wander into. And every rule is a proposal on a DRAFT artifact for
+a human to approve; a model that could quietly promote its own hard failures to
+business outcomes would report success while broken.
 
-1.  **The model classifies; it does not act.** Its entire contribution here is one
-    label and one code, against a screen the harness navigated to. There is no
-    exploration, so there is nothing to wander into.
-2.  **Every rule is a PROPOSAL.** It lands in a DRAFT artifact for review, like
-    the steps do. A model that could silently promote its own hard failures to
-    business outcomes would be a system that reports success while broken.
-
-The `text_present` marker for each rule is chosen by CODE, not by the model: it is
-the marker that appeared on the failing screen and appears on NO screen from the
-happy path. A rule keyed on text that is present in both would fire on a
-successful run, which is a worse failure than having no rule at all.
+The text each rule keys on is chosen by code, not the model, and only if it tells
+its own scenario apart from every other scenario in the same probe.
 """
 from __future__ import annotations
 

@@ -1,28 +1,18 @@
 """Handing a live session to a person, and taking it back.
 
-The brief asks for escalation that is "not just a TODO". The bar this module sets
-itself is a falsifiable claim:
+The claim is deliberately falsifiable: a person operates the same live browser
+session, with the same cookies, tab and page state, and the automation continues
+from where it paused.
 
-    a person operates the SAME live browser session (same cookies, same tab,
-    same page state) and the automation continues from where it paused, with
-    whatever the person left behind.
+That rules out two cheaper things. Alert-and-abandon sends a screenshot and ends
+the run, which for an expired session just restates the problem. Relaunching with
+saved cookies is closer and still a different session; anything not in a cookie,
+like a half-filled form or an open modal, is gone.
 
-What that rules out, and why:
-
-  * **Alert-and-abandon.** Send a screenshot, log a message, end the run. This is
-    what most implementations mean by escalation. For an expired session it
-    restates the problem: the person now has to open their own browser, sign in
-    and navigate back to where the automation was.
-  * **Relaunch with saved cookies.** Closer, and still a different session.
-    Everything not in a cookie — a half-filled form, scroll position, an open
-    modal, anything in memory — is gone.
-
-The mechanism is the industry one: the browser runs with a remote
-debugging port, the human attaches over CDP with **their own connection**, and
-that separation is precisely what makes the claim testable. A
-`simulate_human_fix()` method on our own surface would prove nothing — same
-process, same page object, same state. A second client changing state that our
-process then observes is control transfer in the only sense that matters.
+The browser runs with a remote debugging port and the human attaches over CDP
+with their own connection. That separation is what makes the claim testable: a
+`simulate_human_fix()` on our own surface would share a session with us by
+definition.
 """
 from __future__ import annotations
 
@@ -41,9 +31,9 @@ class Handoff:
 
     request: InterventionRequest
     attach_url: str | None
-    """CDP endpoint. None when the browser was not launched with a debugging
-    port, in which case control transfer is impossible and the run degrades to
-    plain NEEDS_HUMAN — honestly, rather than pretending to offer a takeover."""
+    """CDP endpoint, or None when the browser has no debugging port. The run
+    then degrades to plain NEEDS_HUMAN rather than offering a takeover it cannot
+    deliver."""
 
     fingerprint: dict[str, str] = field(default_factory=dict)
     """The session's identity BEFORE the handoff. Compared afterwards."""
@@ -79,9 +69,9 @@ class Handoff:
 class Resume:
     """What came back. `resumed=False` is an ordinary answer, not an error.
 
-    nobody was available, the person declined, the deadline passed.
-    An escalation path that can only succeed is one that hangs, and a hang is
-    worse than a failure because nobody gets paged for a run still in progress.
+    Nobody was available, the person declined, the deadline passed. An escalation
+    path that can only succeed is one that hangs, and a hang is worse than a
+    failure because nobody gets paged for a run still in progress.
     """
     resumed: bool
     by: str = ""
@@ -106,11 +96,10 @@ class Operator(Protocol):
 
 
 class NoOperator:
-    """The default. Escalation is reported and the run ends as NEEDS_HUMAN.
+    """The default: escalation is reported and the run ends as NEEDS_HUMAN.
 
-    This is what an unattended job should do, and it is deliberately the default
-    so that "nobody configured an operator" cannot silently mean "the automation
-    waited five minutes for a person who was never coming".
+    So "nobody configured an operator" cannot quietly become "the automation
+    waited five minutes for someone who was never coming".
     """
 
     name = "none"
@@ -144,11 +133,10 @@ class ConsoleOperator:
 class CdpOperator:
     """A person, played by a separate CDP client running a scripted takeover.
 
-    This exists so control transfer can be DEMONSTRATED and TESTED without a human
-    in the loop, and it is not a shortcut: it connects over the wire as an
-    independent Playwright client, drives the same tab, and disconnects. From the
-    automation's side it is indistinguishable from a person, which is the whole
-    point — a fake that lived inside our own process would be proving nothing.
+    Not a shortcut: it connects over the wire as an independent Playwright client,
+    drives the same tab and disconnects, so from the automation's side it is
+    indistinguishable from a person. A fake living inside our own process would
+    prove nothing.
     """
 
     name = "scripted-operator"

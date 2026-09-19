@@ -1,25 +1,17 @@
 """Playwright implementation of the Surface protocol.
 
-This is the only file in the system that knows a browser exists. Everything above
-it speaks roles, names and anchors.
+The only file that knows a browser exists. Two choices worth stating.
 
-Two implementation choices worth defending:
+A `ref` is "{role}#{index}", which the discovery model can point at and we can
+turn back into a control deterministically. Handing out opaque ids backed by a
+dict of element handles works during discovery and means nothing on the next page
+load.
 
-1. **`ref` is `"{role}#{index}"`.** A ref has to be something the discovery model
-   can point at ("click button#0") and something we can deterministically turn
-   back into a real control. Encoding role and position does both, and it means
-   anchor resolution and observation share one code path — what the model saw is
-   literally what replay resolves. The alternative, handing out opaque ids backed
-   by a dict of element handles, works during discovery and is meaningless on the
-   next page load.
-
-2. **Anchor resolution re-observes rather than building XPath.** An XPath like
-   `//td[.='Member ID']/following-sibling::td[1]//input` would be faster and is
-   what most implementations reach for — but it hard-codes a table layout into
-   the locator, which is exactly the DOM dependency D2 exists to avoid. Instead
-   we re-run `observe()`, find the element whose computed anchors match, and use
-   its ref. Slower by one observation; portable to any surface that can report
-   "what text sits near this control".
+Anchor resolution re-observes rather than building an XPath. Something like
+//td[.='Member ID']/following-sibling::td[1]//input would be faster and hard-codes
+a table layout into the locator, which is the DOM dependency this design exists to
+avoid. Re-observing costs one round trip and ports to any surface that can report
+what text sits near a control.
 """
 from __future__ import annotations
 
@@ -116,7 +108,7 @@ _MARKERS_JS = """
   const skip = new Set(['SCRIPT','STYLE','A','BUTTON','INPUT','SELECT','TEXTAREA','OPTION','LABEL']);
   const visible = (el) => el.checkVisibility
       ? el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})
-      : !!(el.offsetParent || el.getClientRects.length);
+      : !!(el.offsetParent || el.getClientRects().length);
   const out = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let n;

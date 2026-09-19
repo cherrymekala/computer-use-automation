@@ -1,23 +1,13 @@
 """A `ModelClient` that answers from a recorded transcript instead of a model.
 
-Two jobs, and the second is the one that matters:
+Two jobs. It makes every branch of the discovery loop testable without a key,
+including the ones a real model rarely takes: a bad ref, an unrecordable control,
+a rejected checkpoint, a stuck repeat. And once a live run has happened its
+decisions can be replayed against the app forever, with no key and no spend.
 
-1.  **Testing without a key.** Every branch of the discovery loop — a bad ref, an
-    unrecordable control, a rejected checkpoint, a stuck repeat, an irreversible
-    action — can be exercised deterministically and for free. Those branches are
-    exactly the ones a real model rarely takes, so they are exactly the ones that
-    would otherwise never be tested.
-
-2.  **Re-running a real discovery in CI.** Once a live run has happened, its
-    decisions are saved and can be replayed against the app forever, with no key
-    and no spend. That is a genuinely useful thing to have: it turns "the
-    discovery loop works" from a claim into something CI re-checks.
-
-**Honesty rule: a transcript is never evidence of a model run.**
-A hand-written transcript is a test fixture and says so in `origin`; only a file
-produced by an actual model run may claim to be one. `is_recorded_from_model`
-carries that distinction, and nothing written by hand is ever committed to
-`/evidence/`.
+One rule: a transcript is never evidence of a model run. A hand-written one is a
+fixture and says so in `origin`; `is_recorded_from_model` carries the distinction
+wherever it matters, including artifact provenance.
 """
 from __future__ import annotations
 

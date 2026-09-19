@@ -1,30 +1,27 @@
 """The deterministic replay engine.
 
-**There is no model in this file, and there is no model reachable from it.** That
-is the central claim of the whole system, so it is enforced by a test that walks
-the import graph rather than by this sentence (`tests/test_replay_has_no_model.py`).
+No model runs in this file and none is reachable from it. That claim is enforced
+by tests/test_replay_has_no_model.py rather than by this sentence.
 
-What replaces the model is the artifact. Every decision the engine makes at
-runtime — which control to act on, what a screen means, whether to retry, whether
-to stop — is read out of the `Capability`, which is data a human approved. The
-engine contributes exactly one thing: the ORDER those questions are asked in.
+The artifact replaces the model. Which control to act on, what a screen means,
+whether to retry, whether to stop: all of it is read out of a `Capability` that a
+human approved. The engine contributes the order those questions are asked in.
+For each step:
 
-That order is the design, so it is worth stating plainly. For each step:
-
-    1. substitute parameters        (validated before the browser ever opened)
+    1. substitute parameters        (validated before the browser opened)
     2. act
-    3. re-observe once, and cache   (everything below judges the SAME moment)
-    4. match OUTCOME RULES          <- before the checkpoint, deliberately
-    5. if RECOVERABLE, recover and go back to 2, bounded
-    6. if the action failed and nothing explained it, stop: unclassified failure
-    7. assert the CHECKPOINT
-    8. extract declared outputs
+    3. re-observe once, and cache   (everything below judges one moment)
+    4. check the origin allowlist
+    5. match outcome rules          <- before the checkpoint
+    6. if recoverable, recover and go back to 2, bounded
+    7. unexplained failure? stop: unclassified
+    8. assert the checkpoint
+    9. extract declared outputs
 
-Step 4 before step 7 is the single most important line here. Reverse them and
-looking up a member who does not exist is reported as "expected 'Member Detail',
-did not find it" — a checkpoint failure, indistinguishable from the app being
-broken. The caller asked a question; "no such member" is the ANSWER to it. This
-ordering is what makes the taxonomy below real rather than aspirational.
+Step 5 before step 8 is the line that matters. Reverse them and looking up a
+member who does not exist is reported as "expected Member Detail, did not find
+it", which is indistinguishable from the app being down. The caller asked a
+question, and "no such member" is the answer to it.
 """
 from __future__ import annotations
 

@@ -1,18 +1,15 @@
 """Who says yes to an irreversible action, and what exactly they said yes to.
 
-The design decision that matters here is **scope**. An approval is not a mood, it
-is a statement about one specific thing:
-
-    lookup_member_balance@1.0.0#create_account
+Scope is the decision that matters. An approval is not a mood, it is a statement
+about one thing: lookup_member_balance@1.0.0#create_account.
 
 Approving a capability once and letting it run forever is the control that looks
 like governance and is not. A locator changes, the artifact is re-recorded, the
-version bumps — and the standing approval silently covers a flow nobody reviewed.
-Binding the approval to `capability@version#step` means a re-record invalidates it
-by construction, which is the behaviour you want and the behaviour nobody
-remembers to implement.
+version bumps, and the standing approval silently covers a flow nobody reviewed.
+Binding to capability@version#step means a re-record invalidates it by
+construction.
 
-`DenyAll` is the default deliberately. An unattended agent should not be able to
+`DenyAll` is the default on purpose: an unattended agent should not be able to
 open a bank account because nobody configured anything.
 """
 from __future__ import annotations

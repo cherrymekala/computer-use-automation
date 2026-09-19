@@ -1,22 +1,18 @@
-"""The result contract — what a caller gets back from a replay.
+"""The result contract: what a caller gets back from a replay.
 
-This is the other half of the artifact's contract. `Capability.tool_schema()` says
-what goes in; this says what comes out. Both are typed, both are part of the
-reviewable surface, and neither is a dict of strings.
+`Capability.tool_schema()` says what goes in, this says what comes out.
 
-The shape is driven by one question: **what does the caller have to branch on?**
+The shape follows one question, what does the caller branch on:
 
-    status == SUCCESS           -> use `outputs`
-    status == BUSINESS_OUTCOME  -> use `outcome_code`; this IS the answer
-    status == NEEDS_HUMAN       -> escalate; the session is still alive
-    status == FAILED            -> log `error` and `evidence`; do not retry blindly
-    status == REJECTED          -> fix the call; nothing was touched
-    status == BLOCKED           -> policy said no; get an approval, don't retry
+    SUCCESS           use `outputs`
+    BUSINESS_OUTCOME  use `outcome_code`; this is the answer
+    NEEDS_HUMAN       escalate, the session is still alive
+    FAILED            log `error` and `evidence`, do not retry blindly
+    REJECTED          fix the call, nothing was touched
+    BLOCKED           policy said no, get an approval
 
-Note what is NOT here: no exception. The brief's "most common design mistake" is
-collapsing a business answer into a failure, and the second most common is
-signalling every outcome by raising. A caller that has to read exception types to
-tell "no such member" from "the app is down" will get it wrong.
+No exceptions. A caller who has to read exception types to tell "no such member"
+from "the app is down" will get it wrong eventually.
 """
 from __future__ import annotations
 

@@ -1,22 +1,15 @@
 """One shape for "a human is needed here".
 
-Three separate places in this system reach the same conclusion by different
-routes, and the question is whether they should share a type. They should:
+Three places reach that conclusion by different routes: discovery gets stuck,
+replay hits a NEEDS_HUMAN outcome, safety meets an unapproved irreversible step.
+An operator does not care which. They want the same four things every time: what
+was being attempted, where it stopped, what the screen says, and what they are
+being asked to do. Three near-identical types would mean three consoles and two
+of them out of date.
 
-    discovery   the loop is stuck — repeating itself, or out of budget
-    replay      a NEEDS_HUMAN outcome, or a recovery that never cleared
-    safety      an irreversible step nobody has approved
-
-An operator does not care which of those happened. They care about the same four
-things every time: what was being attempted, where it stopped, what the screen
-says now, and what they are being asked to do. A system with three near-identical
-request types ends up with three consoles, three notification paths and two of
-them subtly out of date.
-
-Deliberately NOT carrying a live session handle. That is step 7's job, and
-conflating "I need a person" with "here is a browser to attach to" would make this
-type unusable anywhere the session is already gone — which is most of the
-interesting failures.
+Deliberately carries no live session handle. That belongs to the escalation layer,
+and conflating "I need a person" with "here is a browser to attach to" would make
+this unusable wherever the session is already gone.
 """
 from __future__ import annotations
 

@@ -1,22 +1,16 @@
-"""Evaluating a `Condition` against a live Surface.
+"""Evaluating a `Condition` against a live surface.
 
-A `Condition` is the only way anything in this system asks "is something true about
-the screen right now?" — checkpoints, outcome rules and the overall success
-assertion all go through here. One evaluator, one set of semantics.
+One evaluator with one set of semantics, used by checkpoints, outcome rules and
+the overall success assertion.
 
-Two decisions worth defending:
+It only uses the Surface protocol. Text is matched against what `observe()`
+reports and never against innerText, which is what keeps a condition written for
+the web meaningful when the same flow runs through UIA or AX.
 
-1.  **It only uses the Surface protocol.** Text is matched against what
-    `observe()` reports — markers, control names, control values — and never
-    against `innerText` or any other web concept. That is what keeps a condition
-    written for the web app meaningful when the same flow is driven through
-    UIA or AX. If this file imported a browser, D2 would be decoration.
-
-2.  **One observation per scope per step, cached.** The outcome rules and the
-    checkpoint of a single step must be judged against the SAME screen. If each
-    check re-observed, a page that finishes loading between the two would produce
-    a result no one can reproduce — the worst kind of flake, because the logs
-    show two mutually contradictory readings of one moment.
+One observation per scope per step, cached. A step's outcome rules and its
+checkpoint have to judge the same screen; if each re-observed, a page that
+finished loading in between would produce two contradictory readings of one
+moment.
 """
 from __future__ import annotations
 

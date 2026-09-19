@@ -1,21 +1,13 @@
 """The model seam. One method, the same discipline as `Surface` and `Approver`.
 
 Everything above this file speaks in `Decision` objects and knows nothing about
-providers, prompts-as-strings, HTTP, or JSON. That matters for three reasons:
+providers, prompts, HTTP or JSON. That buys three things: swapping Opus 5 for
+Sonnet 5 is a constructor argument, there is exactly one module a replay-side
+import could reach to find a model, and `ReplayedModel` can satisfy the protocol
+from a recorded transcript so the loop is testable without a key.
 
-1.  **The comparison is a constructor argument.** Running the same discovery on
-    Opus 5 and on Sonnet 5 and publishing the difference is worth more than either
-    run alone — but only if swapping them is trivial.
-2.  **D6 stays enforceable.** There is exactly one module a replay-side import
-    could reach to get to a model, and a test asserts it never does.
-3.  **The loop is testable without a key.** `ReplayedModel` below satisfies this
-    protocol from a recorded transcript, so every branch of the discovery loop —
-    including the ones a real model would rarely take — can be tested
-    deterministically and for free.
-
-The single method returns a typed `Decision`, not a string. Parsing lives in the
-provider implementation, where the provider-specific failure modes are, and never
-leaks upward.
+The method returns a typed `Decision` rather than a string, so parsing stays in
+the provider implementation where the provider-specific failures are.
 """
 from __future__ import annotations
 

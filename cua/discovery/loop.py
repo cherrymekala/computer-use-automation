@@ -1,23 +1,18 @@
-"""The discovery loop: observe, decide, act — once, so replay never has to.
+"""The discovery loop: observe, decide, act, once, so replay never has to.
 
-This is the only place in the system where a model runs. Everything it produces
-is passed through the recorder, which verifies it against the live application
-before it becomes an artifact. The division is the point:
+The only place a model runs. Everything it produces goes through the recorder,
+which verifies it against the live application before it becomes an artifact.
 
-    the MODEL decides   which control, which verb, what to type, when it is done
-    the CODE decides    how that control is identified, whether the locator
+    the model decides   which control, which verb, what to type, when it is done
+    the code decides    how the control is identified, whether the locator
                         survives, whether the checkpoint is true, whether the
                         action is allowed, and what gets written down
 
-So a worse model produces a shorter or failed discovery — never a worse artifact.
-That property is what makes it reasonable to let a model author automation that a
-bank will later run unattended.
+So a worse model gives a shorter or failed discovery, never a worse artifact.
 
-One more division, **the model discovers the PATH, not the CONTRACT.**
-The caller declares the capability's id, inputs and outputs; the model finds the
-route through the UI. Letting a model invent the input/output contract means the
-contract changes every time you re-record, and the contract is the thing callers
-depend on.
+The model also finds the path, not the contract. The caller declares the
+capability's id, inputs and outputs; letting a model invent those means the
+contract changes on every re-record, and the contract is what callers bind to.
 """
 from __future__ import annotations
 
