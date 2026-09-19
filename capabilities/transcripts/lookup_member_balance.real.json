@@ -1,0 +1,43 @@
+{
+  "origin": "anthropic/claude-opus-5 (effort=high)",
+  "is_recorded_from_model": true,
+  "decisions": [
+    {
+      "verb": "navigate",
+      "reasoning": "Enter the application at its home page so the recording starts from a stable, expected entry point.",
+      "value": "/",
+      "expect_text": "Member",
+      "done_reason": "</antml\u0903parameter>\n<parameter name=\"risk\">safe"
+    },
+    {
+      "verb": "type",
+      "reasoning": "Enter the member ID into the Member ID field on the member search screen.",
+      "ref": "textbox#0",
+      "value": "12345",
+      "expect_text": "12345",
+      "output_name": "-",
+      "done_reason": "-"
+    },
+    {
+      "verb": "click",
+      "reasoning": "Submit the member search for ID 12345 to load the member record.",
+      "ref": "button#0",
+      "expect_text": "12345",
+      "output_name": "null",
+      "done_reason": "null"
+    },
+    {
+      "verb": "read",
+      "reasoning": "Read the savings balance from the member detail page to fill the requested output.",
+      "ref": "value:Savings",
+      "output_name": "savings_balance",
+      "done_reason": "Savings balance read"
+    },
+    {
+      "verb": "finish",
+      "reasoning": "The member detail page for 12345 shows the savings balance, which has been read, so the goal is complete.",
+      "expect_text": "4812.55",
+      "done_reason": "Searched member 12345, opened their Member Detail page (Dana Whitfield), and read the Savings balance of 4812.55."
+    }
+  ]
+}
