@@ -1,0 +1,21 @@
+# Every dependency here has to be justifiable out loud (CLAUDE.md).
+#
+# playwright  the only way to drive a real browser via the accessibility tree.
+#             aria_snapshot() and get_by_role() are what D2 rests on.
+# pydantic    the artifact and the result contract are typed, validated and
+#             JSON-Schema-generating. Not decoration: tool_schema() is generated
+#             from the same declaration replay validates against.
+# flask       the hostile target app. Smallest thing that serves templates.
+# pytest      the deterministic half is tested; the model is not.
+# anthropic   the discovery model. First-party rather than a router because
+#             forced tool use and strict:true remove our one real failure mode
+#             (a malformed decision) by construction — see SPEC D4. Optional at
+#             runtime: the loop runs recorded transcripts without it.
+#
+# Notably ABSENT: no agent framework. The discovery loop is ~100 lines of
+# observe/decide/act and a framework would hide the part being assessed.
+playwright>=1.55
+pydantic>=2.9
+flask>=3.0
+pytest>=8.0
+anthropic>=0.69
