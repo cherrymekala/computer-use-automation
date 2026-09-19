@@ -1,0 +1,376 @@
+{
+  "schema_version": "1.0",
+  "id": "open_savings_subaccount",
+  "version": "1.0.0",
+  "name": "Open a savings sub-account for a member",
+  "description": "Open a new savings sub-account for an existing member with a given opening deposit, and return the reference number. THIS CREATES AN ACCOUNT and cannot be undone by re-running it. Requires approval.",
+  "status": "draft",
+  "app": {
+    "surface": "web",
+    "vendor": "meridian-core-banking",
+    "product_version": "4.2",
+    "tenant": null,
+    "entry_point": "/app",
+    "allowed_origins": [
+      "http://127.0.0.1:8099"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "member_id",
+      "type": "string",
+      "description": "The member's 5-digit identifier.",
+      "required": true,
+      "pattern": "^\\d{5}$",
+      "sensitivity": "pii",
+      "example": "12345"
+    },
+    {
+      "name": "opening_deposit",
+      "type": "string",
+      "description": "Opening deposit, minimum 25.00.",
+      "required": true,
+      "pattern": "^\\d+(\\.\\d{1,2})?$",
+      "sensitivity": "internal",
+      "example": "500.00"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "account_reference",
+      "type": "string",
+      "description": "Reference number for the newly opened account.",
+      "required": true,
+      "sensitivity": "internal"
+    }
+  ],
+  "steps": [
+    {
+      "id": "open_app",
+      "description": "Open the back-office shell",
+      "action": "navigate",
+      "target": null,
+      "value": "/app",
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": {
+        "kind": "text_present",
+        "text": "Member Search",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "enter_member_id",
+      "description": "Type the member ID",
+      "action": "type",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "role_name",
+          "role": "textbox",
+          "name": "Member ID",
+          "text": null,
+          "anchor": null,
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [
+          {
+            "strategy": "label_text",
+            "role": null,
+            "name": "Member ID",
+            "text": null,
+            "anchor": null,
+            "direction": "right",
+            "nth": 0,
+            "css": null,
+            "exact": true
+          },
+          {
+            "strategy": "anchor_relative",
+            "role": "textbox",
+            "name": null,
+            "text": null,
+            "anchor": "Member ID",
+            "direction": "right",
+            "nth": 0,
+            "css": null,
+            "exact": true
+          },
+          {
+            "strategy": "css",
+            "role": null,
+            "name": null,
+            "text": null,
+            "anchor": null,
+            "direction": "right",
+            "nth": 0,
+            "css": "input[name='ctl00$txtMemberId']",
+            "exact": true
+          }
+        ],
+        "recorded_index": 2
+      },
+      "value": "${inputs.member_id}",
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": null,
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "submit_search",
+      "description": "Open the member's record",
+      "action": "click",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "role_name",
+          "role": "button",
+          "name": "Search Member",
+          "text": null,
+          "anchor": null,
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [],
+        "recorded_index": 0
+      },
+      "value": null,
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": {
+        "kind": "text_present",
+        "text": "Member Detail",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "open_form",
+      "description": "Open the new sub-account form",
+      "action": "click",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "role_name",
+          "role": "button",
+          "name": "Open Sub-Account",
+          "text": null,
+          "anchor": null,
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [],
+        "recorded_index": 0
+      },
+      "value": null,
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": {
+        "kind": "text_present",
+        "text": "Open Sub-Account",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "choose_type",
+      "description": "Select the Savings account type",
+      "action": "select",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "anchor_relative",
+          "role": "combobox",
+          "name": null,
+          "text": null,
+          "anchor": "Account type",
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [],
+        "recorded_index": 0
+      },
+      "value": "Savings",
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": null,
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "enter_deposit",
+      "description": "Type the opening deposit",
+      "action": "type",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "anchor_relative",
+          "role": "textbox",
+          "name": null,
+          "text": null,
+          "anchor": "Opening deposit",
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [],
+        "recorded_index": 0
+      },
+      "value": "${inputs.opening_deposit}",
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": null,
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "create_account",
+      "description": "Submit the form — THIS OPENS THE ACCOUNT",
+      "action": "click",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "role_name",
+          "role": "button",
+          "name": "Create Account",
+          "text": null,
+          "anchor": null,
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [],
+        "recorded_index": 0
+      },
+      "value": null,
+      "risk": "irreversible",
+      "timeout_ms": 5000,
+      "checkpoint": {
+        "kind": "text_present",
+        "text": "Sub-Account Created",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "outcomes": [
+        {
+          "when": {
+            "kind": "text_present",
+            "text": "must be at least",
+            "target": null,
+            "pattern": null,
+            "scope": "contentFrame",
+            "exact": false
+          },
+          "classify": "business_outcome",
+          "code": "DEPOSIT_BELOW_MINIMUM",
+          "message": "The opening deposit is below the product minimum.",
+          "recovery": null
+        }
+      ],
+      "extract": null
+    },
+    {
+      "id": "read_reference",
+      "description": "Read the confirmation reference",
+      "action": "read",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "anchor_relative",
+          "role": "cell",
+          "name": null,
+          "text": null,
+          "anchor": "Reference",
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [],
+        "recorded_index": 0
+      },
+      "value": null,
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": null,
+      "outcomes": [],
+      "extract": {
+        "output": "account_reference",
+        "transform": "trim"
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "when": {
+        "kind": "text_present",
+        "text": "Session Expired",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "classify": "needs_human",
+      "code": "SESSION_EXPIRED",
+      "message": "A person can sign back in and hand control back.",
+      "recovery": null
+    },
+    {
+      "when": {
+        "kind": "text_present",
+        "text": "Server Error",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "classify": "hard_failure",
+      "code": "APP_ERROR",
+      "message": "The application itself failed.",
+      "recovery": null
+    }
+  ],
+  "resume_from": null,
+  "success": {
+    "kind": "text_present",
+    "text": "Sub-Account Created",
+    "target": null,
+    "pattern": null,
+    "scope": "contentFrame",
+    "exact": false
+  },
+  "provenance": {
+    "discovered_at": "2026-09-17T15:11:50.215141Z",
+    "goal": "open a savings sub-account for member 12345 with a 500.00 deposit",
+    "model": "(hand-written; real discovery run to follow)",
+    "run_id": null,
+    "steps_explored": 5
+  }
+}
