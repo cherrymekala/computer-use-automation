@@ -1,0 +1,11 @@
+probed 6 scenario(s), 4 outcome rule(s) proposed
+  member does not exist        failed            -> business_outcome MEMBER_NOT_FOUND
+                               text_present 'no member found with id ${inputs.member_id}.'
+  member has no savings account failed            -- nothing on this screen tells it apart from every other screen we saw, so no rule could be specific
+  record is access-restricted  failed            -> business_outcome MEMBER_ACCESS_RESTRICTED
+                               text_present 'reference: policy-acc-014'
+  session expires mid-flow     failed            -> needs_human      SESSION_EXPIRED
+                               text_present 'your session has timed out due to inactivity. sign in again to continue.'
+  application error            failed            -> hard_failure     MEMBER_GATEWAY_UNAVAILABLE
+                               text_present 'an unhandled exception occurred during the execution of the current web request.'
+  maintenance interstitial     success           -- the flow completed; nothing went wrong to classify

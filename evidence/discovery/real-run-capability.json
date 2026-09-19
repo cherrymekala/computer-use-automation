@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0",
+  "id": "lookup_member_balance",
+  "version": "1.0.0",
+  "name": "Look up a member's savings balance",
+  "description": "Given a 5-digit member ID, open the member's record in Meridian Core Banking and return their savings balance.",
+  "status": "draft",
+  "app": {
+    "surface": "web",
+    "vendor": "meridian-core-banking",
+    "product_version": "4.2",
+    "tenant": null,
+    "entry_point": "/app",
+    "allowed_origins": [
+      "http://127.0.0.1:8099"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "member_id",
+      "type": "string",
+      "description": "The member's 5-digit identifier.",
+      "required": true,
+      "pattern": "^\\d{5}$",
+      "sensitivity": "pii",
+      "example": null
+    }
+  ],
+  "outputs": [
+    {
+      "name": "savings_balance",
+      "type": "money",
+      "description": "Current savings account balance.",
+      "required": true,
+      "sensitivity": "internal"
+    }
+  ],
+  "steps": [
+    {
+      "id": "navigate_1",
+      "description": "Enter the application at its home page so the recording starts from a stable, expected entry point.",
+      "action": "navigate",
+      "target": null,
+      "value": "/",
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": {
+        "kind": "text_present",
+        "text": "Member",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "type_2",
+      "description": "Enter the member ID into the Member ID field on the member search screen.",
+      "action": "type",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "anchor_relative",
+          "role": "textbox",
+          "name": null,
+          "text": null,
+          "anchor": "Member ID",
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [
+          {
+            "strategy": "css",
+            "role": null,
+            "name": null,
+            "text": null,
+            "anchor": null,
+            "direction": "right",
+            "nth": 0,
+            "css": "[name='ctl00$txtMemberId']",
+            "exact": true
+          }
+        ],
+        "recorded_index": 0
+      },
+      "value": "${inputs.member_id}",
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": {
+        "kind": "text_present",
+        "text": "${inputs.member_id}",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "click_3",
+      "description": "Submit the member search for ID ${inputs.member_id} to load the member record.",
+      "action": "click",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "role_name",
+          "role": "button",
+          "name": "Search Member",
+          "text": null,
+          "anchor": null,
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [
+          {
+            "strategy": "text",
+            "role": null,
+            "name": null,
+            "text": "Search Member",
+            "anchor": null,
+            "direction": "right",
+            "nth": 0,
+            "css": null,
+            "exact": true
+          },
+          {
+            "strategy": "css",
+            "role": null,
+            "name": null,
+            "text": null,
+            "anchor": null,
+            "direction": "right",
+            "nth": 0,
+            "css": "[name='ctl00$btnSearch']",
+            "exact": true
+          }
+        ],
+        "recorded_index": 0
+      },
+      "value": null,
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": {
+        "kind": "text_present",
+        "text": "${inputs.member_id}",
+        "target": null,
+        "pattern": null,
+        "scope": "contentFrame",
+        "exact": false
+      },
+      "outcomes": [],
+      "extract": null
+    },
+    {
+      "id": "read_4",
+      "description": "Read the savings balance from the member detail page to fill the requested output.",
+      "action": "read",
+      "target": {
+        "scope": "contentFrame",
+        "primary": {
+          "strategy": "anchor_relative",
+          "role": "cell",
+          "name": null,
+          "text": null,
+          "anchor": "Savings",
+          "direction": "right",
+          "nth": 0,
+          "css": null,
+          "exact": true
+        },
+        "fallbacks": [],
+        "recorded_index": 0
+      },
+      "value": null,
+      "risk": "safe",
+      "timeout_ms": 5000,
+      "checkpoint": null,
+      "outcomes": [],
+      "extract": {
+        "output": "savings_balance",
+        "transform": "money"
+      }
+    }
+  ],
+  "outcomes": [],
+  "resume_from": null,
+  "success": {
+    "kind": "text_present",
+    "text": "4812.55",
+    "target": null,
+    "pattern": null,
+    "scope": "contentFrame",
+    "exact": false
+  },
+  "provenance": {
+    "discovered_at": "2026-09-18T08:09:08.074951Z",
+    "goal": "look up member <member_id> and return their savings balance",
+    "model": "anthropic/claude-opus-5 (effort=high)",
+    "run_id": "discover-cd8c5eb4c3",
+    "steps_explored": 5
+  }
+}

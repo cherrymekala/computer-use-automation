@@ -1,0 +1,15 @@
+discovery discover-cd8c5eb4c3 [OK] 5 turns, 32479ms, model=anthropic/claude-opus-5 (effort=high)
+  goal: look up member <member_id> and return their savings balance
+   1. navigate '/'                                 ok
+   2. type textbox#0 '<member_id>'                 ok
+   3. click button#0                               ok
+   4. read value:Savings                           ok read='<redacted>'
+   5. finish                                       Searched member <member_id>, opened their Member Detail page (<redacted>), and read the <redacted> balance of <redacted>.
+
+lookup_member_balance v1.0.0 [draft] — Look up a member's savings balance
+  app      meridian-core-banking 4.2 (base)
+  risk     READ-ONLY
+  inputs   member_id:string
+  outputs  savings_balance:money
+  steps    4
+  outcomes (none declared)

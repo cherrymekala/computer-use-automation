@@ -1,0 +1,18 @@
+{
+  "run_id": "replay-adc9609e0b",
+  "capability_id": "lookup_member_balance",
+  "capability_version": "1.0.0",
+  "status": "rejected",
+  "outputs": {},
+  "outcome_code": null,
+  "outcome_message": null,
+  "error": "input validation failed: input 'member_id' does not match required pattern '^\\\\d{5}$'",
+  "steps": [],
+  "handoffs": [],
+  "gates": [],
+  "failed_step": null,
+  "evidence": [],
+  "started_at": "2026-09-17T15:15:55.644014Z",
+  "duration_ms": 0.07249999998748535,
+  "used_model": false
+}

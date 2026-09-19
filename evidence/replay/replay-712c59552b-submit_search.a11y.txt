@@ -1,0 +1,29 @@
+- table:
+  - rowgroup:
+    - row "MERIDIAN Core Banking — Back Office | v4.2 Session Expired Your session has timed out due to inactivity. Sign in again to continue. Return to Sign In":
+      - cell "MERIDIAN Core Banking — Back Office | v4.2 Session Expired Your session has timed out due to inactivity. Sign in again to continue. Return to Sign In":
+        - table:
+          - rowgroup:
+            - row "MERIDIAN Core Banking — Back Office | v4.2":
+              - cell "MERIDIAN Core Banking — Back Office | v4.2"
+            - row:
+              - cell
+        - table:
+          - rowgroup:
+            - row "Session Expired Your session has timed out due to inactivity. Sign in again to continue. Return to Sign In":
+              - cell "Session Expired Your session has timed out due to inactivity. Sign in again to continue. Return to Sign In":
+                - table:
+                  - rowgroup:
+                    - row "Session Expired Your session has timed out due to inactivity. Sign in again to continue. Return to Sign In":
+                      - cell "Session Expired Your session has timed out due to inactivity. Sign in again to continue. Return to Sign In":
+                        - table:
+                          - rowgroup:
+                            - row "Session Expired Your session has timed out due to inactivity. Sign in again to continue. Return to Sign In":
+                              - cell "Session Expired Your session has timed out due to inactivity. Sign in again to continue. Return to Sign In":
+                                - text: Session Expired
+                                - separator
+                                - table:
+                                  - rowgroup:
+                                    - row "Your session has timed out due to inactivity. Sign in again to continue.":
+                                      - cell "Your session has timed out due to inactivity. Sign in again to continue."
+                                - button "Return to Sign In"

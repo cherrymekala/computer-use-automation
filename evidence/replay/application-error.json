@@ -1,0 +1,88 @@
+{
+  "run_id": "replay-1bc8c773f5",
+  "capability_id": "lookup_member_balance",
+  "capability_version": "1.0.0",
+  "status": "failed",
+  "outputs": {},
+  "outcome_code": "APP_ERROR",
+  "outcome_message": "The application itself failed. No one can fix this in-session.",
+  "error": "The application itself failed. No one can fix this in-session.",
+  "steps": [
+    {
+      "step_id": "open_app",
+      "description": "Open the back-office shell",
+      "action": "navigate",
+      "ok": true,
+      "attempted": true,
+      "duration_ms": 14.682999999877211,
+      "value_sent": "/app",
+      "resolved_via": null,
+      "resolved_index": null,
+      "recorded_index": null,
+      "checkpoint_ok": true,
+      "outcome_code": null,
+      "outcome_class": null,
+      "recovery_attempts": 0,
+      "escalations": 0,
+      "extracted": null,
+      "error": null
+    },
+    {
+      "step_id": "enter_member_id",
+      "description": "Type the member ID into the search field",
+      "action": "type",
+      "ok": true,
+      "attempted": true,
+      "duration_ms": 7.583207999687147,
+      "value_sent": "<member_id>",
+      "resolved_via": "anchor_relative",
+      "resolved_index": 2,
+      "recorded_index": 2,
+      "checkpoint_ok": null,
+      "outcome_code": null,
+      "outcome_class": null,
+      "recovery_attempts": 0,
+      "escalations": 0,
+      "extracted": null,
+      "error": null
+    },
+    {
+      "step_id": "submit_search",
+      "description": "Run the member search",
+      "action": "click",
+      "ok": true,
+      "attempted": true,
+      "duration_ms": 22.217417000319983,
+      "value_sent": null,
+      "resolved_via": "role_name",
+      "resolved_index": 0,
+      "recorded_index": 0,
+      "checkpoint_ok": null,
+      "outcome_code": "APP_ERROR",
+      "outcome_class": "hard_failure",
+      "recovery_attempts": 0,
+      "escalations": 0,
+      "extracted": null,
+      "error": "The application itself failed. No one can fix this in-session."
+    }
+  ],
+  "handoffs": [],
+  "gates": [
+    {
+      "step_id": null,
+      "rule": "admission",
+      "verdict": "allow",
+      "reason": "lookup_member_balance admitted",
+      "approver": null,
+      "approved": null
+    }
+  ],
+  "failed_step": "submit_search",
+  "evidence": [
+    "evidence/replay/replay-1bc8c773f5-submit_search.png",
+    "evidence/replay/replay-1bc8c773f5-submit_search.a11y.txt"
+  ],
+  "started_at": "2026-09-17T15:16:00.128364Z",
+  "duration_ms": 1256.1301249997996,
+  "used_model": false
+}

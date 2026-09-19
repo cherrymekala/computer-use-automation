@@ -1,0 +1,40 @@
+{
+  "policy": {
+    "allowed_origins": [
+      "http://127.0.0.1:8099"
+    ],
+    "irreversible": "require_approval",
+    "require_approved_artifact": true,
+    "max_steps": 40
+  },
+  "approver": "DenyAll",
+  "accounts_before": 2,
+  "accounts_after": 2,
+  "result": {
+    "run_id": "replay-70ec0ce34e",
+    "capability_id": "open_savings_subaccount",
+    "capability_version": "1.0.0",
+    "status": "blocked",
+    "outputs": {},
+    "outcome_code": null,
+    "outcome_message": null,
+    "error": "blocked by artifact-status: open_savings_subaccount is draft; this policy runs approved artifacts only",
+    "steps": [],
+    "handoffs": [],
+    "gates": [
+      {
+        "step_id": null,
+        "rule": "artifact-status",
+        "verdict": "deny",
+        "reason": "open_savings_subaccount is draft; this policy runs approved artifacts only",
+        "approver": null,
+        "approved": null
+      }
+    ],
+    "failed_step": null,
+    "evidence": [],
+    "started_at": "2026-09-18T15:59:23.627654Z",
+    "duration_ms": 0.22166700000525452,
+    "used_model": false
+  }
+}

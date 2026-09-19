@@ -1,0 +1,40 @@
+{
+  "policy": {
+    "allowed_origins": [
+      "https://meridian.example.com"
+    ],
+    "irreversible": "require_approval",
+    "require_approved_artifact": false,
+    "max_steps": 40
+  },
+  "approver": "PreApproved",
+  "accounts_before": 2,
+  "accounts_after": 2,
+  "result": {
+    "run_id": "replay-27809e3bb0",
+    "capability_id": "open_savings_subaccount",
+    "capability_version": "1.0.0",
+    "status": "blocked",
+    "outputs": {},
+    "outcome_code": null,
+    "outcome_message": null,
+    "error": "blocked by origin-allowlist: capability requires ['http://127.0.0.1:8099'], which this deployment does not allow (allowed: ['https://meridian.example.com'])",
+    "steps": [],
+    "handoffs": [],
+    "gates": [
+      {
+        "step_id": null,
+        "rule": "origin-allowlist",
+        "verdict": "deny",
+        "reason": "capability requires ['http://127.0.0.1:8099'], which this deployment does not allow (allowed: ['https://meridian.example.com'])",
+        "approver": null,
+        "approved": null
+      }
+    ],
+    "failed_step": null,
+    "evidence": [],
+    "started_at": "2026-09-18T15:59:32.777250Z",
+    "duration_ms": 0.07995899977686349,
+    "used_model": false
+  }
+}
