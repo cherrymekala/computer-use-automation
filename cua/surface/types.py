@@ -1,23 +1,12 @@
 """The vocabulary every layer above the surface speaks.
 
-The one rule that shapes this whole module: **nothing here may mention the DOM,
-HTML, CSS or a browser** — except the explicitly web-specific last-resort locator,
-which is labelled as such. Everything else is expressed as `role`, `name`, `value`
-and `scope`, because those four concepts exist on every surface we would ever need
-to drive:
+Nothing here mentions the DOM, HTML, CSS or a browser, apart from one clearly
+labelled last-resort locator. Everything is role, name, value and scope, which
+Windows UIA, macOS AX and Linux AT-SPI all expose too, so a desktop surface can
+be a new class rather than a new schema.
 
-    web      ARIA role / accessible name          (accessibility tree)
-    Windows  ControlType / Name                   (UI Automation)
-    macOS    AXRole / AXTitle                     (Accessibility API)
-    Linux    AtspiRole / accessible name          (AT-SPI)
-
-If the artifact schema only ever refers to these, then a desktop Surface
-implementation is a new class, not a new schema. That is the seam the brief asks
-about in §3.7, and it is the reason D2 chose the accessibility tree.
-
-Pydantic vs dataclass here follows the rule: types that get
-**serialised into an artifact** are pydantic models (they need validation and JSON
-Schema); types that only exist during a run are dataclasses.
+Types that get serialised into an artifact are pydantic; types that only live
+for the duration of a run are dataclasses.
 """
 from __future__ import annotations
 
@@ -33,36 +22,16 @@ from pydantic import BaseModel, Field
 # ---------------------------------------------------------------------------
 
 class Strategy(str, Enum):
-    """Ordered roughly by how well each survives a re-render.
+    """Ways to identify a control, ordered by how well each survives a re-render.
 
-    This ordering is the whole robustness argument, so it is worth being able to
-    defend each position:
-
-    ROLE_NAME        The control's semantic identity. Survives restyling, DOM
-                     restructuring and class renames, because it is computed from
-                     semantics rather than markup. Exists on every surface.
-                     Fails when a control has no accessible name — which, in a
-                     legacy app, is most text inputs.
-
-    LABEL_TEXT       Ask the surface for "the control labelled X". On web this is
-                     a real <label for> association. Slightly narrower than
-                     ROLE_NAME but very stable when present.
-
-    ANCHOR_RELATIVE  "The control nearest the text 'Member ID'." This is what a
-                     human actually does, and it is the ONLY strategy that reaches
-                     an unnamed input in a table-layout app. Verified against our
-                     target: the Member ID field has role=textbox and NO name, so
-                     ROLE_NAME returns zero matches for it. Generalises to desktop,
-                     where "the field to the right of this label" is exactly how
-                     you find things in an AX tree.
-
-    TEXT             Match on the control's own visible text. Useful for links and
-                     buttons whose text is their identity.
-
-    CSS              WEB-ONLY, LAST RESORT, and recorded with a warning. Included
-                     because sometimes nothing else works and a brittle locator
-                     that is *declared* brittle is better than a failed recording.
-                     Never recorded against a generated id — see Locator.css.
+    ROLE_NAME survives restyling and DOM restructuring because it is computed
+    from semantics, but fails on a control with no accessible name, which in a
+    legacy app is most text inputs. LABEL_TEXT needs a real <label for>.
+    ANCHOR_RELATIVE finds a control by the text beside it, which is what a person
+    does and the only thing that reaches an unnamed input in a table layout. TEXT
+    suits links and buttons whose text is their identity. CSS is web-only and a
+    last resort; a brittle locator that declares itself brittle beats a failed
+    recording.
     """
     ROLE_NAME = "role_name"
     LABEL_TEXT = "label_text"
@@ -113,15 +82,14 @@ class Locator(BaseModel):
 class Target(BaseModel):
     """A control, identified by an ordered chain of attempts.
 
-    Resolution tries `primary`, then each fallback in order, and takes the first
-    that matches **exactly one** control. Ambiguity is treated as failure rather
-    than guessed at — silently acting on the first of three matches is how
-    automation quietly does the wrong thing.
+    Tries `primary`, then each fallback, and takes the first that matches exactly
+    one control. Two matches counts as failure rather than a guess, because
+    silently acting on the first of three is how automation does the wrong thing
+    quietly.
 
-    Deliberately NOT self-healing by model: the chain is fixed data, resolved the
-    same way every time. Re-identifying an element with an LLM at replay time
-    would put a model back in the decision loop, which is the one thing this
-    system exists to avoid.
+    Not self-healing by model. The chain is fixed data resolved the same way every
+    time; re-identifying an element with an LLM at replay would put a model back
+    in the decision loop.
     """
     scope: str = Field(
         default="main",
@@ -133,18 +101,12 @@ class Target(BaseModel):
 
     recorded_index: int | None = Field(
         default=None,
-        description="Which position in the chain actually resolved this target "
-                    "when the capability was DISCOVERED.\n\n"
-                    "This is what makes drift detection meaningful. Without it, "
-                    "the only available signal is 'did we use the primary "
-                    "strategy', which is wrong: our Member ID field has no "
-                    "accessible name, so falling through to the anchor at index 2 "
-                    "is its NORMAL, correct behaviour. Comparing against index 0 "
-                    "would cry drift on every single run.\n\n"
-                    "Comparing against what was recorded turns it into a real "
-                    "signal: 'this used to resolve at 2 and now resolves at 3' "
-                    "means the anchor text changed underneath us — which is "
-                    "the kind of change we want to detect.")
+        description="Which position in the chain resolved this target when the "
+                    "capability was discovered. Drift is then 'resolved somewhere "
+                    "other than where it was recorded' rather than 'did not use "
+                    "the primary strategy', which would be wrong: the Member ID "
+                    "field has no accessible name, so position 2 winning is its "
+                    "normal behaviour.")
 
     def chain(self) -> list[Locator]:
         return [self.primary, *self.fallbacks]
@@ -158,11 +120,10 @@ class Target(BaseModel):
 class Element:
     """One interactive control, as observed right now.
 
-    `ref` is a transient handle valid only for the observation that produced it.
-    It exists so the discovery model can say "click e4" without inventing a
-    locator. **It is never written into an artifact** — the recorder's job is to
-    turn a ref into a durable `Target`. Persisting a ref would be recording a
-    pointer into a page that no longer exists.
+    `ref` is valid only for the observation that produced it. It lets the
+    discovery model point at a control without inventing a locator. It is never
+    written into an artifact: the recorder turns a ref into a durable `Target`,
+    and persisting one would record a pointer into a page that no longer exists.
     """
     ref: str
     role: str
@@ -189,24 +150,14 @@ class Element:
 class Observation:
     """A filtered view of the current surface state.
 
-    FILTERED, deliberately. The raw accessibility tree for our target app is ~45
-    lines for a page with four controls, most of it layout-table wrappers whose
-    accessible name is the entire page's text concatenated. Handing that to a
-    model wastes context and buries the signal.
+    Filtered on purpose. The raw accessibility tree for the target app runs to
+    about 45 lines for a page with four controls, mostly layout-table wrappers
+    whose accessible name is the whole page's text.
 
-    So an Observation carries three things and nothing else, one for each thing a
-    `Step` can need:
-
-      * `elements`  — interactive controls: what you can ACT on
-      * `markers`   — short visible text: what you can ASSERT on
-      * `readables` — label/value pairs: what you can READ
-
-    `readables` earns its place because the thing you read is almost never
-    interactive. On our target app the savings balance lives in a table cell with
-    no accessible name, so it appears in neither of the other two lists in any
-    usable form — the model would have nothing to point at, and READ steps would
-    be undiscoverable. Presenting it as `Savings = 4812.55` is also how a person
-    would describe it.
+    Three lists, one for each thing a step can need: `elements` to act on,
+    `markers` to assert on, `readables` to read. The third is needed because the
+    thing you read is rarely interactive; the savings balance sits in a table cell
+    with no accessible name, so without it a READ step has nothing to point at.
     """
     location: str                       # URL on web, window identity on desktop
     title: str
@@ -257,12 +208,10 @@ class ActionKind(str, Enum):
 
     @property
     def mutates(self) -> bool:
-        """Whether this action can change state on the far side.
+        """Whether this kind of action can change state on the far side.
 
-        Used by the safety layer. Note this is about the ACTION KIND only — a
-        click can be harmless or can open an account, so the artifact carries a
-        separate per-step `risk` classification. This is the cheap first filter,
-        not the safety model.
+        A cheap first filter, not the safety model: a click can be harmless or can
+        open an account, so risk is classified per step in the artifact.
         """
         return self in {ActionKind.CLICK, ActionKind.TYPE, ActionKind.SELECT}
 

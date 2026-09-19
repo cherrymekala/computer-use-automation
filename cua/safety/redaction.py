@@ -1,24 +1,18 @@
-"""Redaction, derived from the schema rather than remembered at each log site.
+"""Redaction derived from the schema, not remembered at each log site.
 
-This is the whole argument for declaring `sensitivity` on inputs and outputs. The
-alternative — remembering to mask at every print, log line, trace record and
-evidence file — fails the first time someone adds a log statement in a hurry, and
-it fails silently, and it fails in a file that gets committed.
+Computed once per run from the capability's declaration, so no one has to
+remember to mask at every print, log line and evidence file. That kind of
+discipline fails the first time somebody adds a log statement in a hurry, and it
+fails silently, in a file that gets committed.
 
-Here it is computed once per run from the capability's own declaration, and every
-layer above asks this object instead of deciding for itself.
+It masks input values anywhere they appear in text, error messages included,
+which is where they most often leak. It masks an output whose value we never knew
+in advance, because the declaration says the field is sensitive even when the
+content does not.
 
-What this can and cannot do, stated honestly because it matters:
-
-  CAN   mask input values anywhere they appear in text — error messages included,
-        which is where they most often leak (`could not type '881234' into ...`).
-  CAN   mask an output whose VALUE we never knew in advance, because the
-        declaration tells us the field is sensitive even when the content does not.
-  CANNOT classify what was never declared — see `with_observed` below for the
-        partial mitigation, and the REPORT for the honest limit.
-  CANNOT mask a screenshot. A PNG of a page showing a member's name is sensitive
-        data and no amount of string replacement helps. That is a real limitation
-        and the reason evidence capture is policy-gated rather than automatic.
+It cannot classify what was never declared; `with_observed` below is a partial
+answer. And it cannot touch a screenshot, which is why evidence capture is
+policy-gated rather than automatic.
 """
 from __future__ import annotations
 

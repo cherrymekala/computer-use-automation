@@ -1,27 +1,19 @@
-"""The guardrails: where the automation may go, what it may do, and who said so.
+"""Where the automation may go, what it may do, and who said so.
 
-Three controls, and the reasoning behind each:
+Reach is bounded by an allowlist and the narrower of two wins: the deployment
+says what the system may touch, the capability says what it needs, and a
+capability can restrict itself but never widen. Without that asymmetry the
+effective allowlist lives in a file a model wrote.
 
-1.  **Reach is bounded by an allowlist, and the narrower of two wins.** The
-    deployment states what the whole system may touch; the capability states what
-    it needs. A capability can restrict itself further and can never grant itself
-    reach it was not given. That asymmetry is the entire control — without it the
-    allowlist lives in the artifact, and the artifact is written by a model.
+The risk gate is per step and runs mid-flow. A wrapper around a whole run can
+only approve or refuse everything, so it gets set to approve and stops being a
+control.
 
-2.  **The risk gate is per STEP and runs mid-flow.** A capability can be nine
-    harmless reads and one irreversible write. A wrapper around the whole run can
-    only say yes or no to all ten, so it gets configured to "yes" and stops being
-    a control. Gating the step means the reads run unattended and the write stops
-    and asks.
+Everything fails closed. `allowed_origins` has no default, an empty list denies
+rather than permits, and each control denies on paths it cannot evaluate.
 
-3.  **Fail closed.** `Policy` has no default for `allowed_origins`: a caller must
-    state it, and an empty list means nothing is allowed rather than everything.
-    Every control here denies on the paths it cannot evaluate. A guardrail that
-    fails open is a comment.
-
-What is deliberately NOT here: a rules DSL, per-role permissions, or a policy
-server.  lists "allowlist + risk gate + redaction" as the thing to build
-real; everything beyond that is the scaling infrastructure the brief says it does
+No rules DSL, no per-role permissions, no policy server. Allowlist, risk gate and
+redaction are the parts worth building; the rest is infrastructure the brief does
 not reward.
 """
 from __future__ import annotations

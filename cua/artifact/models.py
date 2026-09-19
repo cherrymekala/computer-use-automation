@@ -1,40 +1,17 @@
-"""The capability artifact — the focal point of this system.
+"""The capability artifact, which is the centre of the design.
 
-The brief names the artifact schema as central twice, so the shape here is
-argued rather than assembled. The governing idea:
+An artifact is a contract, not a recorded macro. A calling agent has to answer
+"what does this do, what does it need, what comes back, can I trust it" without
+reading a step, and a human reviewer has to approve it from a diff.
 
-    An artifact is a CAPABILITY CONTRACT, not a recorded macro.
-
-A calling agent must be able to answer "what does this do, what does it need,
-what do I get back, and can I trust it?" without reading a single step. A human
-reviewer must be able to approve it from a diff. Those two audiences drive every
-decision below.
-
-Five properties worth defending, each of which most step-list designs lack:
-
-1.  **Outcomes are DATA, not code.**  `OutcomeRule` encodes "if you see this,
-    it means that, and it is this class of thing". Adding a newly-discovered
-    business outcome is an artifact edit reviewable in a pull request, not a
-    change to the replay engine. The engine knows how to *classify*; it does not
-    know what "no such member" means.
-
-2.  **Risk is per STEP, not per capability.**  A capability can be nine harmless
-    reads and one irreversible write. Classifying the whole thing as "risky"
-    would gate the reads pointlessly; classifying it as "safe" would let the
-    write through. Neither is acceptable, so the classification lives where the
-    action does.
-
-3.  **Sensitivity is declared on inputs.**  Redaction is then derived from the
-    schema rather than remembered at each log site. A developer cannot forget to
-    redact a field they never had to think about.
-
-4.  **The app binding is keyed on VENDOR, not tenant.**  Hundreds of tenants run
-    the same vendor product. Keying on the product and layering tenant overrides
-    is what stops this becoming "re-record it per institution" (see overrides.py).
-
-5.  **Provenance is part of the artifact.**  Which model discovered it, from what
-    goal, on what date, in which run. A reviewer approving unattended execution
-    of a UI automation in a bank is entitled to know where it came from.
+Five things follow from that. Outcomes are data, so a newly-discovered business
+result is an artifact edit rather than an engine change; the engine classifies,
+it does not know what "no such member" means. Risk is per step, because a
+capability can be nine harmless reads and one irreversible write. Sensitivity is
+declared on inputs, so redaction derives from the schema. The app binding keys on
+vendor rather than tenant, since hundreds of institutions run the same product.
+And provenance is part of the artifact: a reviewer approving unattended execution
+in a bank should know which model wrote it and from what goal.
 """
 from __future__ import annotations
 
