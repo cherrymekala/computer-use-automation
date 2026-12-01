@@ -59,9 +59,8 @@ echo 'ANTHROPIC_API_KEY=sk-ant-...' > .env     # gitignored
 
 About 13 cents for both. Without `--real`, `discovery_demo` runs a hand-written
 transcript instead, which is labelled as a fixture everywhere it shows up
-including in the artifact's own provenance. I was careful about that because a reviewer
-who catches a fabricated "model run" has learned everything they need about a
-submission.
+including in the artifact's own provenance, so a scripted run can never be
+mistaken for a real model run.
 
 ## Where to look
 
